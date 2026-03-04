@@ -865,6 +865,14 @@ export class Search extends Component<SearchRouteProps, SearchState> {
       comments.unshift(resolveObjectResponse.data.comment);
     }
 
+    if (comments.length === 0) {
+      return (
+        <div className="text-muted text-center py-4">
+          {I18NextService.i18n.t("no_results")}
+        </div>
+      );
+    }
+
     return (
       <CommentNodes
         nodes={commentsToFlatNodes(comments)}
@@ -913,6 +921,14 @@ export class Search extends Component<SearchRouteProps, SearchState> {
       resolveObjectResponse.data.post
     ) {
       posts.unshift(resolveObjectResponse.data.post);
+    }
+
+    if (posts.length === 0) {
+      return (
+        <div className="text-muted text-center py-4">
+          {I18NextService.i18n.t("no_results")}
+        </div>
+      );
     }
 
     return (

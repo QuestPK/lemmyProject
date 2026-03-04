@@ -225,6 +225,13 @@ export class RegistrationApplications extends Component<
     if (this.state.registrationState === RegistrationState.Denied) {
       apps = apps.filter(ra => !ra.creator_local_user.accepted_application);
     }
+    if (apps.length === 0) {
+      return (
+        <div className="text-muted text-center py-4">
+          {I18NextService.i18n.t("no_results")}
+        </div>
+      );
+    }
     return (
       <div>
         {apps.map(ra => (

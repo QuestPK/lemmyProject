@@ -12,6 +12,14 @@ body {
   padding-left: 0.75rem !important;
 }
 
+.navbar-nav .nav-link.active {
+  font-weight: 700 !important;
+  color: var(--bs-primary) !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 3px !important;
+  text-underline-offset: 4px !important;
+}
+
 .pointer {
   cursor: pointer;
 }

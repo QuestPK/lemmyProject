@@ -147,6 +147,14 @@ export class Communities extends Component<
           </h5>
         );
       case "success": {
+        const communities = this.state.listCommunitiesResponse.data.communities;
+        if (communities.length === 0) {
+          return (
+            <div className="text-muted text-center py-4">
+              {I18NextService.i18n.t("no_results")}
+            </div>
+          );
+        }
         return (
           <table id="community_table" className="table table-sm table-hover">
             <thead className="pointer">
@@ -169,7 +177,7 @@ export class Communities extends Component<
               </tr>
             </thead>
             <tbody>
-              {this.state.listCommunitiesResponse.data.communities.map(cv => (
+              {communities.map(cv => (
                 <tr key={cv.community.id}>
                   <td>
                     <CommunityLink community={cv.community} />

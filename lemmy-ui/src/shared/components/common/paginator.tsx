@@ -22,9 +22,12 @@ export class Paginator extends Component<PaginatorProps, any> {
             {I18NextService.i18n.t("prev")}
           </button>
         )}
+        <span className="text-muted">
+          {I18NextService.i18n.t("page")} {this.props.page}
+        </span>
         {!this.props.nextDisabled && (
           <button
-            className="btn btn-secondary"
+            className="btn btn-secondary ms-2"
             onClick={linkEvent(this, this.handleNext)}
           >
             {I18NextService.i18n.t("next")}

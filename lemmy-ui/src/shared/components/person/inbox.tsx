@@ -599,8 +599,16 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
     ) {
       return <CommentsLoadingSkeleton />;
     } else {
+      const combined = this.buildCombined();
+      if (combined.length === 0) {
+        return (
+          <div className="text-muted text-center py-4">
+            {I18NextService.i18n.t("no_results")}
+          </div>
+        );
+      }
       return (
-        <div>{this.buildCombined().map(r => this.renderReplyType(r))}</div>
+        <div>{combined.map(r => this.renderReplyType(r))}</div>
       );
     }
   }
@@ -612,6 +620,13 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
         return <CommentsLoadingSkeleton />;
       case "success": {
         const replies = this.state.repliesRes.data.replies;
+        if (replies.length === 0) {
+          return (
+            <div className="text-muted text-center py-4">
+              {I18NextService.i18n.t("no_results")}
+            </div>
+          );
+        }
         return (
           <div>
             <CommentNodes
@@ -656,6 +671,13 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
         return <CommentsLoadingSkeleton />;
       case "success": {
         const mentions = this.state.mentionsRes.data.mentions;
+        if (mentions.length === 0) {
+          return (
+            <div className="text-muted text-center py-4">
+              {I18NextService.i18n.t("no_results")}
+            </div>
+          );
+        }
         return (
           <div>
             {mentions.map(umv => (
@@ -702,6 +724,13 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
         return <CommentsLoadingSkeleton />;
       case "success": {
         const messages = this.state.messagesRes.data.private_messages;
+        if (messages.length === 0) {
+          return (
+            <div className="text-muted text-center py-4">
+              {I18NextService.i18n.t("no_results")}
+            </div>
+          );
+        }
         return (
           <div>
             {messages.map(pmv => (

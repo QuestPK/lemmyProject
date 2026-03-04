@@ -20,6 +20,9 @@ export class PaginatorCursor extends Component<PaginatorCursorProps, any> {
   render() {
     return (
       <div className="paginator my-2">
+        <span className="text-muted me-2">
+          {I18NextService.i18n.t("more")}
+        </span>
         <button
           className="btn btn-secondary"
           onClick={linkEvent(this, handleNext)}

@@ -466,6 +466,13 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
         </h5>
       );
     }
+    if (combined.length === 0) {
+      return (
+        <div className="text-muted text-center py-4">
+          {I18NextService.i18n.t("no_results")}
+        </div>
+      );
+    }
     return (
       <div>
         {combined.map(i => (
@@ -490,6 +497,13 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
         );
       case "success": {
         const reports = res.data.comment_reports;
+        if (reports.length === 0) {
+          return (
+            <div className="text-muted text-center py-4">
+              {I18NextService.i18n.t("no_results")}
+            </div>
+          );
+        }
         return (
           <div>
             {reports.map(cr => (
@@ -522,6 +536,13 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
         );
       case "success": {
         const reports = res.data.post_reports;
+        if (reports.length === 0) {
+          return (
+            <div className="text-muted text-center py-4">
+              {I18NextService.i18n.t("no_results")}
+            </div>
+          );
+        }
         return (
           <div>
             {reports.map(pr => (
@@ -554,6 +575,13 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
         );
       case "success": {
         const reports = res.data.private_message_reports;
+        if (reports.length === 0) {
+          return (
+            <div className="text-muted text-center py-4">
+              {I18NextService.i18n.t("no_results")}
+            </div>
+          );
+        }
         return (
           <div>
             {reports.map(pmr => (

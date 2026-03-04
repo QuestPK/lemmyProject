@@ -204,6 +204,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                 <NavLink
                   to="/communities"
                   className="nav-link"
+                  activeClassName="active"
                   title={I18NextService.i18n.t("communities")}
                   onMouseUp={linkEvent(this, handleCollapseClick)}
                 >
@@ -221,6 +222,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                     state: { prevPath: this.currentLocation },
                   }}
                   className="nav-link"
+                  activeClassName="active"
                   title={I18NextService.i18n.t("create_post")}
                   onMouseUp={linkEvent(this, handleCollapseClick)}
                 >
@@ -232,6 +234,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                   <NavLink
                     to="/create_community"
                     className="nav-link"
+                    activeClassName="active"
                     title={I18NextService.i18n.t("create_community")}
                     onMouseUp={linkEvent(this, handleCollapseClick)}
                   >
@@ -257,6 +260,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                 <NavLink
                   to="/search"
                   className="nav-link d-inline-flex align-items-center d-md-inline-block"
+                  activeClassName="active"
                   title={I18NextService.i18n.t("search")}
                   onMouseUp={linkEvent(this, handleCollapseClick)}
                 >
@@ -271,6 +275,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                   <NavLink
                     to="/admin"
                     className="nav-link d-inline-flex align-items-center d-md-inline-block"
+                    activeClassName="active"
                     title={I18NextService.i18n.t("admin_settings")}
                     onMouseUp={linkEvent(this, handleCollapseClick)}
                   >
@@ -286,6 +291,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                   <li id="navMessages" className="nav-item">
                     <NavLink
                       className="nav-link d-inline-flex align-items-center d-md-inline-block"
+                      activeClassName="active"
                       to="/inbox"
                       title={I18NextService.i18n.t("unread_messages", {
                         count: Number(this.state.unreadInboxCount),
@@ -311,6 +317,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                     <li id="navModeration" className="nav-item">
                       <NavLink
                         className="nav-link d-inline-flex align-items-center d-md-inline-block"
+                        activeClassName="active"
                         to="/reports"
                         title={I18NextService.i18n.t("unread_reports", {
                           count: Number(this.state.unreadReportCount),
@@ -340,6 +347,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                       <NavLink
                         to="/registration_applications"
                         className="nav-link d-inline-flex align-items-center d-md-inline-block"
+                        activeClassName="active"
                         title={I18NextService.i18n.t(
                           "unread_registration_applications",
                           {
@@ -392,6 +400,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                           <NavLink
                             to={`/u/${person.name}`}
                             className="dropdown-item px-2"
+                            activeClassName="active"
                             title={I18NextService.i18n.t("profile")}
                             onMouseUp={linkEvent(this, handleCollapseClick)}
                           >
@@ -403,6 +412,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                           <NavLink
                             to="/settings"
                             className="dropdown-item px-2"
+                            activeClassName="active"
                             title={I18NextService.i18n.t("settings")}
                             onMouseUp={linkEvent(this, handleCollapseClick)}
                           >

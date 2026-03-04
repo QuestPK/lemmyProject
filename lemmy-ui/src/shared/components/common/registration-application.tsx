@@ -130,7 +130,7 @@ export class RegistrationApplication extends Component<
         )}
         {(!ra.admin_id || (ra.admin_id && !accepted)) && (
           <button
-            className="btn btn-secondary me-2 my-2"
+            className="btn btn-success me-2 my-2"
             onClick={linkEvent(this, this.handleApprove)}
             aria-label={I18NextService.i18n.t("approve")}
           >
@@ -143,7 +143,7 @@ export class RegistrationApplication extends Component<
         )}
         {(!ra.admin_id || (ra.admin_id && accepted)) && (
           <button
-            className="btn btn-secondary me-2"
+            className="btn btn-danger me-2"
             onClick={linkEvent(this, this.handleDeny)}
             aria-label={I18NextService.i18n.t("deny")}
           >
