@@ -116,13 +116,9 @@ small,
 .btn-group-sm > .btn,
 .btn,
 a.sort-select-icon .icon,
-a[title="RSS"] .icon,
+a[title=RSS] .icon,
 a[title="sorting help"] .icon,
-.inbox
-  .private-message
-  ul.list-inline.mb-0.text-muted.small
-  li:last-child
-  .icon,
+.inbox .private-message ul.list-inline.mb-0.text-muted.small li:last-child .icon,
 .navbar-toggler .icon,
 #navMessages {
   padding: 0.7rem 0.7rem !important;
@@ -131,25 +127,15 @@ a[title="sorting help"] .icon,
 
 /* Fix box model of the icon in the inbox and round the outline */
 /* and the navbar-toggler which is also missing a btn style */
-.inbox
-  .private-message
-  ul.list-inline.mb-0.text-muted.small
-  li:last-child
-  .icon,
+.inbox .private-message ul.list-inline.mb-0.text-muted.small li:last-child .icon,
 .navbar-toggler .icon {
   box-sizing: content-box;
-  border-radius: var(
-    --bs-border-radius
-  ); /* must refer to border-radius as --bs-border-radius */
+  border-radius: var(--bs-border-radius); /* must refer to border-radius as --bs-border-radius */
 }
 
 /* Fix colour inheritance problem with the icon on the inbox page (show/hide svg which is missing a .btn class) */
 /* color is determined by fill: currentColor which points to black on this particular icon for some reason */
-.inbox
-  .private-message
-  ul.list-inline.mb-0.text-muted.small
-  li:last-child
-  .icon {
+.inbox .private-message ul.list-inline.mb-0.text-muted.small li:last-child .icon {
   color: rgba(var(--gray-200-rgb), 0.75);
 }
 
@@ -182,10 +168,7 @@ a[title="sorting help"] .icon,
 /* fix bug in light mode where post titles and links become invisible due to a white color */
 .link-dark {
   color: var(--bs-gray-200) !important;
-  text-decoration-color: RGBA(
-    var(--bs-gray-200),
-    var(--bs-link-underline-opacity, 1)
-  ) !important; /* need to define text-underline too */
+  text-decoration-color: RGBA(var(--bs-gray-200), var(--bs-link-underline-opacity, 1)) !important; /* need to define text-underline too */
 }
 
 /* change the link primary colour only for post titles */
@@ -241,7 +224,7 @@ article.post-container > .flex-grow-0 {
 /* give the svg icon links a focus indicator like other elements */
 /* include the navbar toggler since it has a unique focus indicator */
 a.sort-select-icon:focus svg,
-a[title="RSS"]:focus svg,
+a[title=RSS]:focus svg,
 a[title="sorting help"]:focus svg,
 .navbar-toggler:focus {
   box-shadow: 0 0 0 0.25rem var(--rblind-focus-indicator) !important;
@@ -379,7 +362,7 @@ code.user-select-all {
 .btn-group-sm > .btn .icon,
 .btn .icon,
 a.sort-select-icon .icon,
-a[title="RSS"] .icon,
+a[title=RSS] .icon,
 a[title="sorting help"] .icon,
 nav a.nav-link .icon {
   height: 1em;
@@ -388,7 +371,7 @@ nav a.nav-link .icon {
 
 /* 0.5rem is a bit small but fits on a big screen */
 nav ul#navbarLinks a.nav-link,
-nav ul#navbarIcons a.nav-link[title="Login"],
+nav ul#navbarIcons a.nav-link[title=Login],
 nav ul#navbarIcons a.nav-link[title="Sign Up"] {
   margin-right: 0.75rem !important;
 }
@@ -401,7 +384,7 @@ nav ul#navbarIcons a.nav-link {
 }
 
 /* The Log in and Sign Up are slightly misaligned, this fixes it */
-nav ul#navbarIcons a.nav-link[title="Login"],
+nav ul#navbarIcons a.nav-link[title=Login],
 nav ul#navbarIcons a.nav-link[title="Sign Up"] {
   padding: 0.7rem 0rem 0.3rem 0rem !important;
 }
@@ -455,7 +438,7 @@ nav ul#navbarLinks {
 /* Align navigation links */
 /* specify nav or will apply to footer */
 nav ul#navbarLinks a.nav-link,
-nav ul#navbarIcons a.nav-link[title="Login"],
+nav ul#navbarIcons a.nav-link[title=Login],
 nav ul#navbarIcons a.nav-link[title="Sign Up"] {
   font-size: 0.9rem !important;
 }
@@ -466,7 +449,7 @@ nav ul#navbarLinks li:last-child a.nav-link {
 }
 
 a.sort-select-icon .icon,
-a[title="RSS"] .icon,
+a[title=RSS] .icon,
 a[title="sorting help"] .icon,
 a.nav-link .icon {
   box-sizing: content-box !important;
@@ -640,18 +623,13 @@ main a.btn {
 
 .communities a,
 .person-listing a small {
-  text-decoration-color: rgba(
-    var(--bs-link-color-rgb),
-    var(--bs-link-opacity, 1)
-  ) !important;
+  text-decoration-color: rgba(var(--bs-link-color-rgb), var(--bs-link-opacity, 1)) !important;
 }
 
 /* make post title link underline and link post link underline the same as the text when visited */
 .post-title a:visited:not(:hover),
 .post-title + p a:visited:not(:hover) {
-  text-decoration-color: var(
-    --bs-gray
-  ) !important; /* the visited underline is otherwise not the same colour as the text */
+  text-decoration-color: var(--bs-gray) !important; /* the visited underline is otherwise not the same colour as the text */
 }
 
 /* Fix text decoration contrast on light mode */
@@ -686,9 +664,11 @@ li.comment article.comment-node.border-top {
 }
 
 /* Change the OP colour to something different than link colours */
-span[aria-label="creator"] {
+span[aria-label=creator] {
   color: var(--bs-white) !important;
   border-color: var(--bs-white) !important;
 }
+
+
 
 /*# sourceMappingURL=RBlind.css.map */

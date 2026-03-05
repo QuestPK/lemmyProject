@@ -19,12 +19,13 @@ $reddit-orange: #ff4500;
 
 $primary: $reddit-orange;
 $secondary: $gray-500;
-$success: $reddit-orange;
+$success: #388e3c;
+$danger: #e53935;
 $dark: $gray-300;
 
 $body-color: $gray-300;
 $body-bg: $gray-900;
-$link-color: $success;
+$link-color: $reddit-orange;
 $border-color: rgba($body-color, 0.25);
 $mark-bg: #333;
 $mark-bg-dark: #333;
@@ -92,16 +93,16 @@ $dropdown-link-hover-color: $white;
 $dropdown-link-hover-bg: $primary;
 
 $pagination-color: $white;
-$pagination-bg: $success;
+$pagination-bg: $reddit-orange;
 $pagination-border-width: 0;
 $pagination-border-color: transparent;
 $pagination-hover-color: $white;
-$pagination-hover-bg: lighten($success, 10%);
+$pagination-hover-bg: lighten($reddit-orange, 10%);
 $pagination-hover-border-color: transparent;
 $pagination-active-bg: $pagination-hover-bg;
 $pagination-active-border-color: transparent;
 $pagination-disabled-color: $white;
-$pagination-disabled-bg: darken($success, 15%);
+$pagination-disabled-bg: darken($reddit-orange, 15%);
 $pagination-disabled-border-color: transparent;
 
 $jumbotron-bg: $gray-800;

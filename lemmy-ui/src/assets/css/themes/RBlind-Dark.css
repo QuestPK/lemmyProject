@@ -52,7 +52,7 @@ RBLIND THEME
   --bs-success: #44bb99;
   --bs-info: #6fcfff;
   --bs-warning: #eedd88;
-  --bs-danger: #ffaabb;
+  --bs-danger: #e53935;
   --bs-light: #303030;
   --bs-dark: #cccccc;
   --bs-primary-rgb: 68, 187, 153;
@@ -60,7 +60,7 @@ RBLIND THEME
   --bs-success-rgb: 68, 187, 153;
   --bs-info-rgb: 111, 207, 255;
   --bs-warning-rgb: 238, 221, 136;
-  --bs-danger-rgb: 255, 170, 187;
+  --bs-danger-rgb: 229, 57, 53;
   --bs-light-rgb: 48, 48, 48;
   --bs-dark-rgb: 204, 204, 204;
   --bs-primary-text-emphasis: #1b4b3d;
@@ -68,7 +68,7 @@ RBLIND THEME
   --bs-success-text-emphasis: #1b4b3d;
   --bs-info-text-emphasis: #2c5366;
   --bs-warning-text-emphasis: #5f5836;
-  --bs-danger-text-emphasis: #66444b;
+  --bs-danger-text-emphasis: #5c1715;
   --bs-light-text-emphasis: #242424;
   --bs-dark-text-emphasis: #242424;
   --bs-primary-bg-subtle: #daf1eb;
@@ -76,7 +76,7 @@ RBLIND THEME
   --bs-success-bg-subtle: #daf1eb;
   --bs-info-bg-subtle: #e2f5ff;
   --bs-warning-bg-subtle: #fcf8e7;
-  --bs-danger-bg-subtle: #ffeef1;
+  --bs-danger-bg-subtle: #fad7d7;
   --bs-light-bg-subtle: #f3f4f4;
   --bs-dark-bg-subtle: #ced4da;
   --bs-primary-border-subtle: #b4e4d6;
@@ -84,7 +84,7 @@ RBLIND THEME
   --bs-success-border-subtle: #b4e4d6;
   --bs-info-border-subtle: #c5ecff;
   --bs-warning-border-subtle: #f8f1cf;
-  --bs-danger-border-subtle: #ffdde4;
+  --bs-danger-border-subtle: #f5b0ae;
   --bs-light-border-subtle: #dddddd;
   --bs-dark-border-subtle: #bbbbbb;
   --bs-white-rgb: 238, 238, 238;
@@ -140,8 +140,8 @@ RBLIND THEME
   --bs-focus-ring-color: var(--rblind-focus-indicator);
   --bs-form-valid-color: #44bb99;
   --bs-form-valid-border-color: #44bb99;
-  --bs-form-invalid-color: #ffaabb;
-  --bs-form-invalid-border-color: #ffaabb;
+  --bs-form-invalid-color: #e53935;
+  --bs-form-invalid-border-color: #e53935;
 }
 
 [data-bs-theme=dark] {
@@ -165,7 +165,7 @@ RBLIND THEME
   --bs-success-text-emphasis: #8fd6c2;
   --bs-info-text-emphasis: #a9e2ff;
   --bs-warning-text-emphasis: #f5ebb8;
-  --bs-danger-text-emphasis: #ffccd6;
+  --bs-danger-text-emphasis: #ef8886;
   --bs-light-text-emphasis: #f8f9fa;
   --bs-dark-text-emphasis: #cccccc;
   --bs-primary-bg-subtle: #0e251f;
@@ -173,7 +173,7 @@ RBLIND THEME
   --bs-success-bg-subtle: #0e251f;
   --bs-info-bg-subtle: #162933;
   --bs-warning-bg-subtle: #302c1b;
-  --bs-danger-bg-subtle: #332225;
+  --bs-danger-bg-subtle: #2e0b0b;
   --bs-light-bg-subtle: #131313;
   --bs-dark-bg-subtle: #0a0a0a;
   --bs-primary-border-subtle: #29705c;
@@ -181,7 +181,7 @@ RBLIND THEME
   --bs-success-border-subtle: #29705c;
   --bs-info-border-subtle: #437c99;
   --bs-warning-border-subtle: #8f8552;
-  --bs-danger-border-subtle: #996670;
+  --bs-danger-border-subtle: #892220;
   --bs-light-border-subtle: #242424;
   --bs-dark-border-subtle: #131313;
   --bs-heading-color: inherit;
@@ -2028,13 +2028,13 @@ progress {
 
 .table-danger {
   --bs-table-color: #000;
-  --bs-table-bg: #ffeef1;
-  --bs-table-border-color: #ccbec1;
-  --bs-table-striped-bg: #f2e2e5;
+  --bs-table-bg: #fad7d7;
+  --bs-table-border-color: #c8acac;
+  --bs-table-striped-bg: #eecccc;
   --bs-table-striped-color: #000;
-  --bs-table-active-bg: #e6d6d9;
+  --bs-table-active-bg: #e1c2c2;
   --bs-table-active-color: #000;
-  --bs-table-hover-bg: #ecdcdf;
+  --bs-table-hover-bg: #e7c7c7;
   --bs-table-hover-color: #000;
   color: var(--bs-table-color);
   border-color: var(--bs-table-border-color);
@@ -2857,7 +2857,7 @@ textarea.form-control-lg {
 .was-validated .form-control:invalid, .form-control.is-invalid {
   border-color: var(--bs-form-invalid-border-color);
   padding-right: calc(1.5em + 0.75rem);
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23ffaabb'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23ffaabb' stroke='none'/%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23e53935'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23e53935' stroke='none'/%3e%3c/svg%3e");
   background-repeat: no-repeat;
   background-position: right calc(0.375em + 0.1875rem) center;
   background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
@@ -2876,7 +2876,7 @@ textarea.form-control-lg {
   border-color: var(--bs-form-invalid-border-color);
 }
 .was-validated .form-select:invalid:not([multiple]):not([size]), .was-validated .form-select:invalid:not([multiple])[size="1"], .form-select.is-invalid:not([multiple]):not([size]), .form-select.is-invalid:not([multiple])[size="1"] {
-  --bs-form-select-bg-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23ffaabb'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23ffaabb' stroke='none'/%3e%3c/svg%3e");
+  --bs-form-select-bg-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23e53935'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23e53935' stroke='none'/%3e%3c/svg%3e");
   padding-right: 4.125rem;
   background-position: right 0.75rem center, center right 2.25rem;
   background-size: 16px 12px, calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
@@ -3079,20 +3079,20 @@ textarea.form-control-lg {
 }
 
 .btn-danger {
-  --bs-btn-color: #000;
-  --bs-btn-bg: #ffaabb;
-  --bs-btn-border-color: #ffaabb;
-  --bs-btn-hover-color: #000;
-  --bs-btn-hover-bg: #ffb7c5;
-  --bs-btn-hover-border-color: #ffb3c2;
-  --bs-btn-focus-shadow-rgb: 217, 145, 159;
-  --bs-btn-active-color: #000;
-  --bs-btn-active-bg: #ffbbc9;
-  --bs-btn-active-border-color: #ffb3c2;
+  --bs-btn-color: #eeeeee;
+  --bs-btn-bg: #e53935;
+  --bs-btn-border-color: #e53935;
+  --bs-btn-hover-color: #eeeeee;
+  --bs-btn-hover-bg: #c3302d;
+  --bs-btn-hover-border-color: #b72e2a;
+  --bs-btn-focus-shadow-rgb: 230, 84, 81;
+  --bs-btn-active-color: #eeeeee;
+  --bs-btn-active-bg: #b72e2a;
+  --bs-btn-active-border-color: #ac2b28;
   --bs-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
-  --bs-btn-disabled-color: #000;
-  --bs-btn-disabled-bg: #ffaabb;
-  --bs-btn-disabled-border-color: #ffaabb;
+  --bs-btn-disabled-color: #eeeeee;
+  --bs-btn-disabled-bg: #e53935;
+  --bs-btn-disabled-border-color: #e53935;
 }
 
 .btn-light {
@@ -3215,19 +3215,19 @@ textarea.form-control-lg {
 }
 
 .btn-outline-danger {
-  --bs-btn-color: #ffaabb;
-  --bs-btn-border-color: #ffaabb;
-  --bs-btn-hover-color: #000;
-  --bs-btn-hover-bg: #ffaabb;
-  --bs-btn-hover-border-color: #ffaabb;
-  --bs-btn-focus-shadow-rgb: 255, 170, 187;
-  --bs-btn-active-color: #000;
-  --bs-btn-active-bg: #ffaabb;
-  --bs-btn-active-border-color: #ffaabb;
+  --bs-btn-color: #e53935;
+  --bs-btn-border-color: #e53935;
+  --bs-btn-hover-color: #eeeeee;
+  --bs-btn-hover-bg: #e53935;
+  --bs-btn-hover-border-color: #e53935;
+  --bs-btn-focus-shadow-rgb: 229, 57, 53;
+  --bs-btn-active-color: #eeeeee;
+  --bs-btn-active-bg: #e53935;
+  --bs-btn-active-border-color: #e53935;
   --bs-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
-  --bs-btn-disabled-color: #ffaabb;
+  --bs-btn-disabled-color: #e53935;
   --bs-btn-disabled-bg: transparent;
-  --bs-btn-disabled-border-color: #ffaabb;
+  --bs-btn-disabled-border-color: #e53935;
   --bs-gradient: none;
 }
 
@@ -6794,7 +6794,7 @@ textarea.form-control-lg {
 }
 
 .text-bg-danger {
-  color: #000 !important;
+  color: #eeeeee !important;
   background-color: RGBA(var(--bs-danger-rgb), var(--bs-bg-opacity, 1)) !important;
 }
 
@@ -6858,8 +6858,8 @@ textarea.form-control-lg {
   text-decoration-color: RGBA(var(--bs-danger-rgb), var(--bs-link-underline-opacity, 1)) !important;
 }
 .link-danger:hover, .link-danger:focus {
-  color: RGBA(255, 187, 201, var(--bs-link-opacity, 1)) !important;
-  text-decoration-color: RGBA(255, 187, 201, var(--bs-link-underline-opacity, 1)) !important;
+  color: RGBA(183, 46, 42, var(--bs-link-opacity, 1)) !important;
+  text-decoration-color: RGBA(183, 46, 42, var(--bs-link-underline-opacity, 1)) !important;
 }
 
 .link-light {
