@@ -113,6 +113,7 @@ export class PersonDetails extends Component<PersonDetailsProps, any> {
       <div className="person-details">
         {this.viewSelector(this.props.view)}
 
+        <hr className="mt-3 mb-0" />
         <Paginator
           page={this.props.page}
           onChange={this.handlePageChange}
@@ -120,7 +121,12 @@ export class PersonDetails extends Component<PersonDetailsProps, any> {
             (this.props.view === PersonDetailsView.Comments &&
               this.props.limit > this.props.personRes.comments.length) ||
             (this.props.view === PersonDetailsView.Posts &&
-              this.props.limit > this.props.personRes.posts.length)
+              this.props.limit > this.props.personRes.posts.length) ||
+            ((this.props.view === PersonDetailsView.Overview ||
+              this.props.view === PersonDetailsView.Saved) &&
+              this.props.limit >
+                this.props.personRes.comments.length +
+                  this.props.personRes.posts.length)
           }
         />
       </div>

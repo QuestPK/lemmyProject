@@ -42,6 +42,7 @@ import { MediaUploads } from "../common/media-uploads";
 import { Paginator } from "../common/paginator";
 import { snapToTop } from "@utils/browser";
 import { isBrowser } from "@utils/browser";
+import { fetchLimit } from "../../config";
 import ConfirmationModal from "../common/modal/confirmation-modal";
 
 type AdminSettingsData = RouteDataResponse<{
@@ -387,7 +388,7 @@ export class AdminSettings extends Component<
             <>
               <h1 className="h4 mb-4">{I18NextService.i18n.t("banned_users")}</h1>
               <div className="text-muted text-center py-4">
-                {I18NextService.i18n.t("no_users_are_currently_banned")}
+                {I18NextService.i18n.t("no_results")}
               </div>
             </>
           );
@@ -424,7 +425,7 @@ export class AdminSettings extends Component<
             <Paginator
               page={this.state.uploadsPage}
               onChange={this.handleUploadsPageChange}
-              nextDisabled={false}
+              nextDisabled={uploadsRes.images.length < fetchLimit}
             />
           </div>
         );

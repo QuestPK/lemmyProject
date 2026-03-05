@@ -70,7 +70,16 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
   render() {
     return (
       <div className="home-emojis-form col-12">
-        <h1 className="h4 mb-4">{I18NextService.i18n.t("custom_emojis")}</h1>
+        <div className="d-flex justify-content-between align-items-center mb-4">
+          <h1 className="h4 mb-0">{I18NextService.i18n.t("custom_emojis")}</h1>
+          <button
+            type="button"
+            className="btn btn-sm btn-secondary"
+            onClick={linkEvent(this, this.handleAddEmojiClick)}
+          >
+            {I18NextService.i18n.t("add_custom_emoji")}
+          </button>
+        </div>
         {customEmojisLookup.size > 0 && (
           <div>
             <EmojiMart
@@ -261,18 +270,13 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
                 ))}
             </tbody>
           </table>
-          <br />
-          <button
-            className="btn btn-sm btn-secondary me-2"
-            onClick={linkEvent(this, this.handleAddEmojiClick)}
-          >
-            {I18NextService.i18n.t("add_custom_emoji")}
-          </button>
-
           <Paginator
             page={this.state.page}
             onChange={this.handlePageChange}
-            nextDisabled={false}
+            nextDisabled={
+              this.state.page * this.itemsPerPage >=
+              this.state.customEmojis.length
+            }
           />
         </div>
       </div>

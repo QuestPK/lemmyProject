@@ -1179,29 +1179,27 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
 
   deleteAccountForm() {
     return (
-      <>
-        <div className="border border-danger rounded p-3 bg-danger bg-opacity-10">
-          <h2 className="h5 text-danger">{I18NextService.i18n.t("delete_account")}</h2>
-          <form
-            className="mb-3"
-            onSubmit={linkEvent(this, this.handleDeleteAccount)}
+      <div className="border border-danger rounded p-3 bg-danger bg-opacity-10">
+        <h2 className="h5 text-danger">{I18NextService.i18n.t("delete_account")}</h2>
+        <form
+          onSubmit={linkEvent(this, this.handleDeleteAccount)}
+        >
+          <button
+            type="button"
+            className="btn d-block btn-danger"
+            onClick={linkEvent(this, this.handleDeleteAccountShowConfirmToggle)}
           >
-            <button
-              type="button"
-              className="btn d-block btn-danger"
-              onClick={linkEvent(this, this.handleDeleteAccountShowConfirmToggle)}
-            >
-              {I18NextService.i18n.t("delete_account")}
-            </button>
-            {this.state.deleteAccountShowConfirm && (
-              <>
-                <label
-                  className="my-2 alert alert-danger d-block"
-                  role="alert"
-                  htmlFor="password-delete-account"
-                >
-                  {I18NextService.i18n.t("delete_account_confirm")}
-                </label>
+            {I18NextService.i18n.t("delete_account")}
+          </button>
+          {this.state.deleteAccountShowConfirm && (
+            <>
+              <label
+                className="my-2 alert alert-danger d-block"
+                role="alert"
+                htmlFor="password-delete-account"
+              >
+                {I18NextService.i18n.t("delete_account_confirm")}
+              </label>
               <PasswordInput
                 id="password-delete-account"
                 value={this.state.deleteAccountForm.password}
@@ -1230,32 +1228,33 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
                   </label>
                 </div>
               </div>
-              <button
-                type="submit"
-                className="btn btn-danger me-4"
-                disabled={!this.state.deleteAccountForm.password}
-              >
-                {this.state.deleteAccountRes.state === "loading" ? (
-                  <Spinner />
-                ) : (
-                  capitalizeFirstLetter(I18NextService.i18n.t("delete"))
-                )}
-              </button>
-              <button
-                className="btn btn-secondary"
-                type="button"
-                onClick={linkEvent(
-                  this,
-                  this.handleDeleteAccountShowConfirmToggle,
-                )}
-              >
-                {I18NextService.i18n.t("cancel")}
-              </button>
+              <div className="d-flex gap-2">
+                <button
+                  type="submit"
+                  className="btn btn-danger"
+                  disabled={!this.state.deleteAccountForm.password}
+                >
+                  {this.state.deleteAccountRes.state === "loading" ? (
+                    <Spinner />
+                  ) : (
+                    capitalizeFirstLetter(I18NextService.i18n.t("delete"))
+                  )}
+                </button>
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  onClick={linkEvent(
+                    this,
+                    this.handleDeleteAccountShowConfirmToggle,
+                  )}
+                >
+                  {I18NextService.i18n.t("cancel")}
+                </button>
+              </div>
             </>
           )}
-          </form>
-        </div>
-      </>
+        </form>
+      </div>
     );
   }
 

@@ -5,6 +5,8 @@ import { PaginationCursor } from "lemmy-js-client";
 interface PaginatorCursorProps {
   nextPage?: PaginationCursor;
   onNext(val: PaginationCursor): void;
+  onPrev?(): void;
+  hasPrev?: boolean;
 }
 
 function handleNext(i: PaginatorCursor) {
@@ -13,23 +15,35 @@ function handleNext(i: PaginatorCursor) {
   }
 }
 
+function handlePrev(i: PaginatorCursor) {
+  i.props.onPrev?.();
+}
+
 export class PaginatorCursor extends Component<PaginatorCursorProps, any> {
   constructor(props: any, context: any) {
     super(props, context);
   }
   render() {
+    const { hasPrev, nextPage } = this.props;
+    if (!hasPrev && !nextPage) return null;
     return (
       <div className="paginator my-2">
-        <span className="text-muted me-2">
-          {I18NextService.i18n.t("more")}
-        </span>
-        <button
-          className="btn btn-secondary"
-          onClick={linkEvent(this, handleNext)}
-          disabled={!this.props.nextPage}
-        >
-          {I18NextService.i18n.t("next")}
-        </button>
+        {hasPrev && (
+          <button
+            className="btn btn-secondary me-2"
+            onClick={linkEvent(this, handlePrev)}
+          >
+            {I18NextService.i18n.t("prev")}
+          </button>
+        )}
+        {nextPage && (
+          <button
+            className="btn btn-secondary"
+            onClick={linkEvent(this, handleNext)}
+          >
+            {I18NextService.i18n.t("next")}
+          </button>
+        )}
       </div>
     );
   }

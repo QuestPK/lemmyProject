@@ -30,8 +30,23 @@ export class TaglineForm extends Component<TaglineFormProps, TaglineFormState> {
   render() {
     return (
       <div className="tagline-form col-12">
-        <h1 className="h4 mb-4">{I18NextService.i18n.t("taglines")}</h1>
+        <div className="d-flex justify-content-between align-items-center mb-4">
+          <h1 className="h4 mb-0">{I18NextService.i18n.t("taglines")}</h1>
+          <button
+            type="button"
+            className="btn btn-sm btn-secondary"
+            onClick={linkEvent(this, this.handleAddTaglineClick)}
+          >
+            {I18NextService.i18n.t("add_tagline")}
+          </button>
+        </div>
         <div className="table-responsive col-12">
+          {this.state.taglines.length === 0 && (
+            <div className="text-muted text-center py-4">
+              {I18NextService.i18n.t("no_results")}
+            </div>
+          )}
+          {this.state.taglines.length > 0 && (
           <table id="taglines_table" className="table table-sm table-hover">
             <thead className="pointer">
               <th></th>
@@ -83,31 +98,19 @@ export class TaglineForm extends Component<TaglineFormProps, TaglineFormState> {
               ))}
             </tbody>
           </table>
-          <div className="mb-3 row">
-            <div className="col-12">
-              <button
-                className="btn btn-sm btn-secondary me-2"
-                onClick={linkEvent(this, this.handleAddTaglineClick)}
-              >
-                {I18NextService.i18n.t("add_tagline")}
-              </button>
-            </div>
-          </div>
-
-          <div className="mb-3 row">
-            <div className="col-12">
-              <button
-                onClick={linkEvent(this, this.handleSaveClick)}
-                className="btn btn-secondary me-2"
-                disabled={this.props.loading}
-              >
-                {this.props.loading ? (
-                  <Spinner />
-                ) : (
-                  capitalizeFirstLetter(I18NextService.i18n.t("save"))
-                )}
-              </button>
-            </div>
+          )}
+          <div className="mt-3">
+            <button
+              onClick={linkEvent(this, this.handleSaveClick)}
+              className="btn btn-secondary"
+              disabled={this.props.loading}
+            >
+              {this.props.loading ? (
+                <Spinner />
+              ) : (
+                capitalizeFirstLetter(I18NextService.i18n.t("save"))
+              )}
+            </button>
           </div>
         </div>
       </div>

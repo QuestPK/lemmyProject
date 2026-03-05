@@ -229,24 +229,22 @@ export class CommunityForm extends Component<
             </h6>
 
             {this.props.enableNsfw && (
-              <div className="mb-3 row align-items-center">
-                <legend className="col-form-label col-sm-9 fw-semibold pt-0">
+              <div className="mb-3 d-flex align-items-center gap-3">
+                <legend className="col-form-label fw-semibold pt-0 mb-0">
                   <Icon
                     icon="alert-triangle"
                     classes="icon-inline me-1 text-muted"
                   />
                   {I18NextService.i18n.t("nsfw")}
                 </legend>
-                <div className="col-sm-3 d-flex justify-content-end">
-                  <div className="form-check form-switch">
-                    <input
-                      className="form-check-input"
-                      id="community-nsfw"
-                      type="checkbox"
-                      checked={this.state.form.nsfw}
-                      onChange={linkEvent(this, this.handleCommunityNsfwChange)}
-                    />
-                  </div>
+                <div className="form-check form-switch ms-auto">
+                  <input
+                    className="form-check-input"
+                    id="community-nsfw"
+                    type="checkbox"
+                    checked={this.state.form.nsfw}
+                    onChange={linkEvent(this, this.handleCommunityNsfwChange)}
+                  />
                 </div>
               </div>
             )}
@@ -274,27 +272,25 @@ export class CommunityForm extends Component<
                 </select>
               </div>
             </div>
-            <div className="mb-3 row align-items-center">
+            <div className="mb-3 d-flex align-items-center gap-3">
               <label
-                className="col-form-label col-sm-9 fw-semibold pt-0"
+                className="col-form-label fw-semibold pt-0 mb-0"
                 htmlFor="community-only-mods-can-post"
               >
                 <Icon icon="shield" classes="icon-inline me-1 text-muted" />
                 {I18NextService.i18n.t("only_mods_can_post_in_community")}
               </label>
-              <div className="col-sm-3 d-flex justify-content-end">
-                <div className="form-check form-switch">
-                  <input
-                    className="form-check-input"
-                    id="community-only-mods-can-post"
-                    type="checkbox"
-                    checked={this.state.form.posting_restricted_to_mods}
-                    onChange={linkEvent(
-                      this,
-                      this.handleCommunityPostingRestrictedToMods,
-                    )}
-                  />
-                </div>
+              <div className="form-check form-switch ms-auto">
+                <input
+                  className="form-check-input"
+                  id="community-only-mods-can-post"
+                  type="checkbox"
+                  checked={this.state.form.posting_restricted_to_mods}
+                  onChange={linkEvent(
+                    this,
+                    this.handleCommunityPostingRestrictedToMods,
+                  )}
+                />
               </div>
             </div>
             <div className="community-form-language-select">

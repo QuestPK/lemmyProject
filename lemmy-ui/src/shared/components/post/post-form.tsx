@@ -535,16 +535,19 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
             />
             {this.state.imageLoading && <Spinner />}
             {url && isImage(url) && (
-              <img src={url} className="img-fluid mt-2" alt="" />
-            )}
-            {this.state.imageDeleteUrl && (
-              <button
-                className="btn btn-danger btn-sm mt-2"
-                onClick={linkEvent(this, handleImageDelete)}
-              >
-                <Icon icon="x" classes="icon-inline me-1" />
-                {capitalizeFirstLetter(I18NextService.i18n.t("delete"))}
-              </button>
+              <span className="image-upload-preview d-inline-block position-relative overflow-hidden rounded mt-2">
+                <img src={url} className="img-fluid" alt="" />
+                {this.state.imageDeleteUrl && (
+                  <button
+                    className="image-upload-remove position-absolute top-0 start-0 w-100 h-100 border-0 bg-transparent d-flex align-items-center justify-content-center"
+                    type="button"
+                    onClick={linkEvent(this, handleImageDelete)}
+                    aria-label={I18NextService.i18n.t("remove")}
+                  >
+                    <Icon icon="x" classes="image-upload-remove-icon" />
+                  </button>
+                )}
+              </span>
             )}
           </div>
 
@@ -680,21 +683,19 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
           </div>
         )}
         {this.props.enableNsfw && !this.props.isNsfwCommunity && (
-          <div className="mb-3 row align-items-center">
-            <legend className="col-form-label col-sm-9 fw-semibold pt-0">
+          <div className="mb-3 d-flex align-items-center gap-3">
+            <legend className="col-form-label fw-semibold pt-0 mb-0">
               <Icon icon="alert-triangle" classes="icon-inline me-1 text-muted" />
               {I18NextService.i18n.t("nsfw")}
             </legend>
-            <div className="col-sm-3 d-flex justify-content-end">
-              <div className="form-check form-switch">
-                <input
-                  className="form-check-input"
-                  id="post-nsfw"
-                  type="checkbox"
-                  checked={this.state.form.nsfw}
-                  onChange={linkEvent(this, handlePostNsfwChange)}
-                />
-              </div>
+            <div className="form-check form-switch ms-auto">
+              <input
+                className="form-check-input"
+                id="post-nsfw"
+                type="checkbox"
+                checked={this.state.form.nsfw}
+                onChange={linkEvent(this, handlePostNsfwChange)}
+              />
             </div>
           </div>
         )}

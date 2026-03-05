@@ -599,6 +599,8 @@ export class Home extends Component<HomeRouteProps, HomeState> {
           <PaginatorCursor
             nextPage={this.getNextPage}
             onNext={this.handlePageNext}
+            hasPrev={!!this.props.pageCursor}
+            onPrev={this.handlePagePrev}
           />
         </div>
       </div>
@@ -606,9 +608,10 @@ export class Home extends Component<HomeRouteProps, HomeState> {
   }
 
   get getNextPage(): PaginationCursor | undefined {
-    return this.state.postsRes.state === "success"
-      ? this.state.postsRes.data.next_page
-      : undefined;
+    if (this.state.postsRes.state !== "success") return undefined;
+    const posts = this.state.postsRes.data.posts;
+    if (posts.length < fetchLimit) return undefined;
+    return this.state.postsRes.data.next_page;
   }
 
   get listings() {

@@ -366,9 +366,10 @@ export class Community extends Component<CommunityRouteProps, State> {
   }
 
   get getNextPage(): PaginationCursor | undefined {
-    return this.state.postsRes.state === "success"
-      ? this.state.postsRes.data.next_page
-      : undefined;
+    if (this.state.postsRes.state !== "success") return undefined;
+    const posts = this.state.postsRes.data.posts;
+    if (posts.length < fetchLimit) return undefined;
+    return this.state.postsRes.data.next_page;
   }
 
   get documentTitle(): string {
@@ -425,6 +426,8 @@ export class Community extends Component<CommunityRouteProps, State> {
             <PaginatorCursor
               nextPage={this.getNextPage}
               onNext={this.handlePageNext}
+              hasPrev={!!this.props.pageCursor}
+              onPrev={this.handlePagePrev}
             />
           </div>
           <aside className="d-none d-md-block col-md-4 col-lg-3">
