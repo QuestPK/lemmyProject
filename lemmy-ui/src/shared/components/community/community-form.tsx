@@ -3,7 +3,6 @@ import { Component, linkEvent } from "inferno";
 import { Prompt } from "inferno-router";
 import {
   CommunityView,
-  CommunityVisibility,
   CreateCommunity,
   EditCommunity,
   Language,
@@ -23,7 +22,6 @@ interface CommunityFormProps {
   communityLanguages?: number[];
   onCancel?(): any;
   onUpsertCommunity(form: CreateCommunity | EditCommunity): void;
-  enableNsfw?: boolean;
   loading?: boolean;
 }
 
@@ -34,10 +32,8 @@ interface CommunityFormState {
     description?: string;
     icon?: string;
     banner?: string;
-    nsfw?: boolean;
     posting_restricted_to_mods?: boolean;
     discussion_languages?: number[];
-    visibilty?: CommunityVisibility;
   };
   submitted: boolean;
 }
@@ -78,12 +74,10 @@ export class CommunityForm extends Component<
           name: cv.community.name,
           title: cv.community.title,
           description: cv.community.description,
-          nsfw: cv.community.nsfw,
           icon: cv.community.icon,
           banner: cv.community.banner,
           posting_restricted_to_mods: cv.community.posting_restricted_to_mods,
           discussion_languages: this.props.communityLanguages,
-          visibilty: cv.community.visibility,
         },
       };
     }
@@ -107,7 +101,7 @@ export class CommunityForm extends Component<
             !this.state.submitted
           }
         />
-        <div className="card">
+        <div className="card border-0">
           <div className="card-body p-4">
             {!this.props.community_view && (
               <div className="mb-3 row">
@@ -228,50 +222,6 @@ export class CommunityForm extends Component<
               {I18NextService.i18n.t("settings")}
             </h6>
 
-            {this.props.enableNsfw && (
-              <div className="mb-3 d-flex align-items-center gap-3">
-                <legend className="col-form-label fw-semibold pt-0 mb-0">
-                  <Icon
-                    icon="alert-triangle"
-                    classes="icon-inline me-1 text-muted"
-                  />
-                  {I18NextService.i18n.t("nsfw")}
-                </legend>
-                <div className="form-check form-switch ms-auto">
-                  <input
-                    className="form-check-input"
-                    id="community-nsfw"
-                    type="checkbox"
-                    checked={this.state.form.nsfw}
-                    onChange={linkEvent(this, this.handleCommunityNsfwChange)}
-                  />
-                </div>
-              </div>
-            )}
-            <div className="mb-3 row align-items-center">
-              <legend className="col-form-label col-sm-6 fw-semibold pt-0">
-                <Icon icon="lock" classes="icon-inline me-1 text-muted" />
-                {I18NextService.i18n.t("community_visibility")}
-              </legend>
-              <div className="col-sm-6">
-                <select
-                  className="form-select"
-                  id="community-visibility"
-                  onChange={linkEvent(
-                    this,
-                    this.handleCommunityVisibilityChange,
-                  )}
-                  value={this.state.form.visibilty ?? "Public"}
-                >
-                  <option value="Public">
-                    {I18NextService.i18n.t("public")}
-                  </option>
-                  <option value="LocalOnly">
-                    {I18NextService.i18n.t("local_only")}
-                  </option>
-                </select>
-              </div>
-            </div>
             <div className="mb-3 d-flex align-items-center gap-3">
               <label
                 className="col-form-label fw-semibold pt-0 mb-0"
@@ -350,10 +300,10 @@ export class CommunityForm extends Component<
         description: cForm.description,
         icon: cForm.icon,
         banner: cForm.banner,
-        nsfw: cForm.nsfw,
+        nsfw: false,
         posting_restricted_to_mods: cForm.posting_restricted_to_mods,
         discussion_languages: cForm.discussion_languages,
-        visibility: cForm.visibilty,
+        visibility: "LocalOnly",
       });
     } else {
       if (cForm.title && cForm.name) {
@@ -363,10 +313,10 @@ export class CommunityForm extends Component<
           description: cForm.description,
           icon: cForm.icon,
           banner: cForm.banner,
-          nsfw: cForm.nsfw,
+          nsfw: false,
           posting_restricted_to_mods: cForm.posting_restricted_to_mods,
           discussion_languages: cForm.discussion_languages,
-          visibility: cForm.visibilty,
+          visibility: "LocalOnly",
         });
       }
     }
@@ -384,18 +334,10 @@ export class CommunityForm extends Component<
     this.setState(s => ((s.form.description = val), s));
   }
 
-  handleCommunityNsfwChange(i: CommunityForm, event: any) {
-    i.setState(s => ((s.form.nsfw = event.target.checked), s));
-  }
-
   handleCommunityPostingRestrictedToMods(i: CommunityForm, event: any) {
     i.setState(
       s => ((s.form.posting_restricted_to_mods = event.target.checked), s),
     );
-  }
-
-  handleCommunityVisibilityChange(i: CommunityForm, event: any) {
-    i.setState(s => ((s.form.visibilty = event.target.value), s));
   }
 
   handleCancel(i: CommunityForm) {

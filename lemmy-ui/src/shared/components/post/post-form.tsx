@@ -682,23 +682,6 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
             </div>
           </div>
         )}
-        {this.props.enableNsfw && !this.props.isNsfwCommunity && (
-          <div className="mb-3 d-flex align-items-center gap-3">
-            <legend className="col-form-label fw-semibold pt-0 mb-0">
-              <Icon icon="alert-triangle" classes="icon-inline me-1 text-muted" />
-              {I18NextService.i18n.t("nsfw")}
-            </legend>
-            <div className="form-check form-switch ms-auto">
-              <input
-                className="form-check-input"
-                id="post-nsfw"
-                type="checkbox"
-                checked={this.state.form.nsfw}
-                onChange={linkEvent(this, handlePostNsfwChange)}
-              />
-            </div>
-          </div>
-        )}
         <input
           tabIndex={-1}
           autoComplete="false"

@@ -255,7 +255,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
         </div>
         <div className="mb-3 row">
           <div className="col-12">
-            <div className="form-check">
+            {/* <div className="form-check">
               <input
                 className="form-check-input"
                 id="create-site-enable-nsfw"
@@ -269,7 +269,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
               >
                 {I18NextService.i18n.t("enable_nsfw")}
               </label>
-            </div>
+            </div> */}
           </div>
         </div>
         {this.state.siteForm.enable_nsfw && (

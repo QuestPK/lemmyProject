@@ -948,7 +948,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               />
             </div>
           </form>
-          <div className="input-group mb-3">
+          {/* <div className="input-group mb-3">
             <div className="form-check">
               <input
                 className="form-check-input"
@@ -979,7 +979,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
                 {I18NextService.i18n.t("blur_nsfw")}
               </label>
             </div>
-          </div>
+          </div> */}
           <div className="input-group mb-3">
             <div className="form-check">
               <input

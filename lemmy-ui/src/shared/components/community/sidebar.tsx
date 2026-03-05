@@ -1,6 +1,6 @@
 import { getQueryString, hostname } from "@utils/helpers";
 import { amAdmin, amMod, amTopMod } from "@utils/roles";
-import { Component, InfernoNode, linkEvent } from "inferno";
+import { Component, InfernoNode, RefObject, createRef, linkEvent } from "inferno";
 import { T } from "inferno-i18next-dess";
 import { Link } from "inferno-router";
 import {
@@ -8,6 +8,7 @@ import {
   BlockCommunity,
   CommunityModeratorView,
   CommunityView,
+  CreateCommunity,
   DeleteCommunity,
   EditCommunity,
   FollowCommunity,
@@ -16,6 +17,7 @@ import {
   PurgeCommunity,
   RemoveCommunity,
 } from "lemmy-js-client";
+import type { Modal } from "bootstrap";
 import { mdToHtml } from "../../markdown";
 import { I18NextService, UserService } from "../../services";
 import { Badges } from "../common/badges";
@@ -26,6 +28,72 @@ import { CommunityForm } from "../community/community-form";
 import { CommunityLink } from "../community/community-link";
 import { PersonListing } from "../person/person-listing";
 import { tippyMixin } from "../mixins/tippy-mixin";
+import { modalMixin } from "../mixins/modal-mixin";
+
+interface EditCommunityModalProps {
+  show: boolean;
+  onClose: () => void;
+  community_view: CommunityView;
+  allLanguages: Language[];
+  siteLanguages: number[];
+  communityLanguages?: number[];
+  onUpsertCommunity(form: CreateCommunity | EditCommunity): void;
+}
+
+@modalMixin
+class EditCommunityModal extends Component<EditCommunityModalProps, any> {
+  readonly modalDivRef: RefObject<HTMLDivElement>;
+  modal?: Modal;
+
+  constructor(props: EditCommunityModalProps, context: any) {
+    super(props, context);
+    this.modalDivRef = createRef();
+    this.handleHide = this.handleHide.bind(this);
+  }
+
+  handleHide() {
+    this.props.onClose();
+  }
+
+  render() {
+    const { onClose, community_view, allLanguages, siteLanguages, communityLanguages, onUpsertCommunity } = this.props;
+    return (
+      <div
+        className="modal fade"
+        tabIndex={-1}
+        ref={this.modalDivRef}
+        aria-labelledby="editCommunityModalTitle"
+        aria-hidden
+      >
+        <div className="modal-dialog modal-lg modal-dialog-scrollable">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h5 className="modal-title" id="editCommunityModalTitle">
+                Edit Community
+              </h5>
+              <button
+                type="button"
+                className="btn-close"
+                onClick={onClose}
+                aria-label={I18NextService.i18n.t("cancel")}
+              />
+            </div>
+            <div className="modal-body p-0">
+              <CommunityForm
+                community_view={community_view}
+                allLanguages={allLanguages}
+                siteLanguages={siteLanguages}
+                communityLanguages={communityLanguages}
+                onUpsertCommunity={onUpsertCommunity}
+                onCancel={onClose}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
 
 interface SidebarProps {
   community_view: CommunityView;
@@ -123,19 +191,16 @@ export class Sidebar extends Component<SidebarProps, SidebarState> {
   render() {
     return (
       <div className="community-sidebar">
-        {!this.state.showEdit ? (
-          this.sidebar()
-        ) : (
-          <CommunityForm
-            community_view={this.props.community_view}
-            allLanguages={this.props.allLanguages}
-            siteLanguages={this.props.siteLanguages}
-            communityLanguages={this.props.communityLanguages}
-            onUpsertCommunity={this.props.onEditCommunity}
-            onCancel={this.handleEditCancel}
-            enableNsfw={this.props.enableNsfw}
-          />
-        )}
+        {this.sidebar()}
+        <EditCommunityModal
+          show={this.state.showEdit}
+          onClose={this.handleEditCancel}
+          community_view={this.props.community_view}
+          allLanguages={this.props.allLanguages}
+          siteLanguages={this.props.siteLanguages}
+          communityLanguages={this.props.communityLanguages}
+          onUpsertCommunity={this.props.onEditCommunity}
+        />
       </div>
     );
   }
