@@ -459,9 +459,9 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
             <div className="card border-secondary mb-3">
               <div className="card-body">{this.importExportForm()}</div>
             </div>
-            <div className="card border-secondary mb-3">
+            {/* <div className="card border-secondary mb-3"> */}
               <div className="card-body">{this.deleteAccountForm()}</div>
-            </div>
+            {/* </div> */}
           </div>
         </div>
       </div>
