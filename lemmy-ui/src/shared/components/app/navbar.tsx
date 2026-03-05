@@ -21,11 +21,14 @@ interface NavbarProps {
   siteRes?: GetSiteResponse;
 }
 
+type ThemeMode = "light" | "dark" | "system";
+
 interface NavbarState {
   onSiteBanner?(url: string): any;
   unreadInboxCount: number;
   unreadReportCount: number;
   unreadApplicationCount: number;
+  themeMode: ThemeMode;
 }
 
 function handleCollapseClick(i: Navbar) {
@@ -55,12 +58,16 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
     unreadInboxCount: 0,
     unreadReportCount: 0,
     unreadApplicationCount: 0,
+    themeMode: isBrowser()
+      ? (localStorage.getItem("theme-mode") as ThemeMode) ?? "light"
+      : "light",
   };
 
   constructor(props: any, context: any) {
     super(props, context);
 
     this.handleOutsideMenuClick = this.handleOutsideMenuClick.bind(this);
+    this.handleThemeToggle = this.handleThemeToggle.bind(this);
   }
 
   async componentWillMount() {
@@ -256,6 +263,22 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
               </li>
             </ul>
             <ul id="navbarIcons" className="navbar-nav">
+              <li className="nav-item">
+                <button
+                  className="btn nav-link d-inline-flex align-items-center d-md-inline-block"
+                  onClick={this.handleThemeToggle}
+                  title={this.state.themeMode === "dark" ? "Light mode" : "Dark mode"}
+                  aria-label="Toggle theme"
+                >
+                  <span className="mt-1">
+
+                   {this.state.themeMode === "dark" ? "☼" : "☾"}
+                  </span>
+                  {/* <span className="ms-1">
+                    {this.state.themeMode === "dark" ? "Light" : "Dark"}
+                  </span> */}
+                </button>
+              </li>
               <li id="navSearch" className="nav-item">
                 <NavLink
                   to="/search"
@@ -464,6 +487,19 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
           </div>
         </nav>
       </div>
+    );
+  }
+
+  handleThemeToggle() {
+    const next: ThemeMode =
+      this.state.themeMode === "light" ? "dark" : "light";
+    const themeName = next === "dark" ? "darkly" : "litely";
+
+    localStorage.setItem("theme-mode", next);
+    this.setState({ themeMode: next });
+
+    window.dispatchEvent(
+      new CustomEvent("set-theme-override", { detail: { theme: themeName } }),
     );
   }
 

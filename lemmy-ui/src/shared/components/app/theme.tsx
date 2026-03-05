@@ -22,6 +22,14 @@ export class Theme extends Component<Props, State> {
       window.addEventListener("set-theme-override", this.eventListener);
       this.lightQuery = window.matchMedia("(prefers-color-scheme: light)");
       this.lightQuery.addEventListener("change", this.eventListener);
+
+      // Apply stored manual theme preference on load
+      const stored = localStorage.getItem("theme-mode");
+      if (stored === "dark" || stored === "light") {
+        this.state = {
+          themeOverride: stored === "dark" ? "darkly" : "litely",
+        };
+      }
     }
   }
 
@@ -56,7 +64,12 @@ export class Theme extends Component<Props, State> {
   currentTheme(): string {
     const user = UserService.Instance.myUserInfo;
     const userTheme = user?.local_user_view.local_user.theme;
-    return userTheme ?? "browser";
+    if (userTheme && userTheme !== "browser" && userTheme !== "browser-compact") {
+      return userTheme;
+    }
+    // Default to litely (light) rather than blindly following OS dark mode.
+    // Users can toggle dark via the navbar button which stores in localStorage.
+    return "litely";
   }
 
   render() {
