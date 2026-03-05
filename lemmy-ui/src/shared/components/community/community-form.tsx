@@ -109,11 +109,6 @@ export class CommunityForm extends Component<
         />
         <div className="card">
           <div className="card-body p-4">
-            <p className="text-muted small mb-3">
-              <Icon icon="info" classes="icon-inline me-1" />
-              {I18NextService.i18n.t("community_reqs")}
-            </p>
-
             {!this.props.community_view && (
               <div className="mb-3 row">
                 <label
@@ -141,6 +136,10 @@ export class CommunityForm extends Component<
                     pattern={validActorRegexPattern}
                     title={I18NextService.i18n.t("community_reqs")}
                   />
+                  <p className="text-muted small mt-1 mb-0">
+                    <Icon icon="info" classes="icon-inline me-1" />
+                    {I18NextService.i18n.t("community_reqs")}
+                  </p>
                 </div>
               </div>
             )}

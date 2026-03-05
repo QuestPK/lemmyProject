@@ -269,31 +269,62 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
                 </small>
               )}
             </h1>
-            {this.hasUnreads && (
-              <button
-                className="btn btn-secondary mb-2 mb-sm-3"
-                onClick={linkEvent(this, this.handleMarkAllAsRead)}
-              >
-                {this.state.markAllAsReadRes.state === "loading" ? (
-                  <Spinner />
-                ) : (
-                  capitalizeFirstLetter(
-                    I18NextService.i18n.t("mark_all_as_read"),
-                  )
-                )}
-              </button>
-            )}
-            {this.selects()}
+            <div className="mb-2 mb-sm-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>{this.selects()}</div>
+              {this.hasUnreads && (
+                <button
+                  className="btn btn-secondary ms-auto"
+                  onClick={linkEvent(this, this.handleMarkAllAsRead)}
+                >
+                  {this.state.markAllAsReadRes.state === "loading" ? (
+                    <Spinner />
+                  ) : (
+                    capitalizeFirstLetter(
+                      I18NextService.i18n.t("mark_all_as_read"),
+                    )
+                  )}
+                </button>
+              )}
+            </div>
             {this.section}
             <Paginator
               page={this.state.page}
               onChange={this.handlePageChange}
-              nextDisabled={false}
+              nextDisabled={!this.hasMoreItems}
             />
           </div>
         </div>
       </div>
     );
+  }
+
+  get hasMoreItems(): boolean {
+    const getItemCount = (res: RequestState<any>): number => {
+      if (res.state === "success") {
+        if ("replies" in res.data) return res.data.replies.length;
+        if ("mentions" in res.data) return res.data.mentions.length;
+        if ("private_messages" in res.data)
+          return res.data.private_messages.length;
+      }
+      return 0;
+    };
+
+    switch (this.state.messageType) {
+      case MessageType.All:
+        return (
+          getItemCount(this.state.repliesRes) === fetchLimit ||
+          getItemCount(this.state.mentionsRes) === fetchLimit ||
+          getItemCount(this.state.messagesRes) === fetchLimit
+        );
+      case MessageType.Replies:
+        return getItemCount(this.state.repliesRes) === fetchLimit;
+      case MessageType.Mentions:
+        return getItemCount(this.state.mentionsRes) === fetchLimit;
+      case MessageType.Messages:
+        return getItemCount(this.state.messagesRes) === fetchLimit;
+      default:
+        return false;
+    }
   }
 
   get section() {
@@ -360,6 +391,22 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
 
   messageTypeRadios() {
     const radioId = randomStr();
+    const repliesUnread =
+      this.state.repliesRes.state === "success"
+        ? this.state.repliesRes.data.replies.filter(r => !r.comment_reply.read)
+            .length
+        : 0;
+    const mentionsUnread =
+      this.state.mentionsRes.state === "success"
+        ? this.state.mentionsRes.data.mentions.filter(r => !r.person_mention.read)
+            .length
+        : 0;
+    const messagesUnread =
+      this.state.messagesRes.state === "success"
+        ? this.state.messagesRes.data.private_messages.filter(
+            r => !r.private_message.read,
+          ).length
+        : 0;
 
     return (
       <div className="btn-group btn-group-toggle flex-wrap" role="group">
@@ -378,6 +425,11 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
           })}
         >
           {I18NextService.i18n.t("all")}
+          {repliesUnread + mentionsUnread + messagesUnread > 0 && (
+            <span className="badge bg-danger ms-2">
+              {repliesUnread + mentionsUnread + messagesUnread}
+            </span>
+          )}
         </label>
 
         <input
@@ -395,6 +447,9 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
           })}
         >
           {I18NextService.i18n.t("replies")}
+          {repliesUnread > 0 && (
+            <span className="badge bg-danger ms-2">{repliesUnread}</span>
+          )}
         </label>
 
         <input
@@ -412,6 +467,9 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
           })}
         >
           {I18NextService.i18n.t("mentions")}
+          {mentionsUnread > 0 && (
+            <span className="badge bg-danger ms-2">{mentionsUnread}</span>
+          )}
         </label>
 
         <input
@@ -429,6 +487,9 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
           })}
         >
           {I18NextService.i18n.t("messages")}
+          {messagesUnread > 0 && (
+            <span className="badge bg-danger ms-2">{messagesUnread}</span>
+          )}
         </label>
       </div>
     );
@@ -499,92 +560,115 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
 
   renderReplyType(i: ReplyType) {
     const siteRes = this.state.siteRes;
+    let isUnread = false;
+
     switch (i.type_) {
       case ReplyEnum.Reply:
+        isUnread = !(i.view as CommentView).comment_reply!.read;
         return (
-          <CommentNodes
+          <div
             key={i.id}
-            nodes={[
-              { comment_view: i.view as CommentView, children: [], depth: 0 },
-            ]}
-            viewType={CommentViewType.Flat}
-            markable
-            showCommunity
-            showContext
-            enableDownvotes={enableDownvotes(siteRes)}
-            voteDisplayMode={voteDisplayMode(siteRes)}
-            allLanguages={siteRes.all_languages}
-            siteLanguages={siteRes.discussion_languages}
-            onSaveComment={this.handleSaveComment}
-            onBlockPerson={this.handleBlockPerson}
-            onDeleteComment={this.handleDeleteComment}
-            onRemoveComment={this.handleRemoveComment}
-            onCommentVote={this.handleCommentVote}
-            onCommentReport={this.handleCommentReport}
-            onDistinguishComment={this.handleDistinguishComment}
-            onAddModToCommunity={this.handleAddModToCommunity}
-            onAddAdmin={this.handleAddAdmin}
-            onTransferCommunity={this.handleTransferCommunity}
-            onPurgeComment={this.handlePurgeComment}
-            onPurgePerson={this.handlePurgePerson}
-            onCommentReplyRead={this.handleCommentReplyRead}
-            onPersonMentionRead={this.handlePersonMentionRead}
-            onBanPersonFromCommunity={this.handleBanFromCommunity}
-            onBanPerson={this.handleBanPerson}
-            onCreateComment={this.handleCreateComment}
-            onEditComment={this.handleEditComment}
-          />
+            className={classNames({
+              "border-start border-4 border-primary ps-3": isUnread,
+            })}
+          >
+            <CommentNodes
+              nodes={[
+                { comment_view: i.view as CommentView, children: [], depth: 0 },
+              ]}
+              viewType={CommentViewType.Flat}
+              markable
+              showCommunity
+              showContext
+              enableDownvotes={enableDownvotes(siteRes)}
+              voteDisplayMode={voteDisplayMode(siteRes)}
+              allLanguages={siteRes.all_languages}
+              siteLanguages={siteRes.discussion_languages}
+              onSaveComment={this.handleSaveComment}
+              onBlockPerson={this.handleBlockPerson}
+              onDeleteComment={this.handleDeleteComment}
+              onRemoveComment={this.handleRemoveComment}
+              onCommentVote={this.handleCommentVote}
+              onCommentReport={this.handleCommentReport}
+              onDistinguishComment={this.handleDistinguishComment}
+              onAddModToCommunity={this.handleAddModToCommunity}
+              onAddAdmin={this.handleAddAdmin}
+              onTransferCommunity={this.handleTransferCommunity}
+              onPurgeComment={this.handlePurgeComment}
+              onPurgePerson={this.handlePurgePerson}
+              onCommentReplyRead={this.handleCommentReplyRead}
+              onPersonMentionRead={this.handlePersonMentionRead}
+              onBanPersonFromCommunity={this.handleBanFromCommunity}
+              onBanPerson={this.handleBanPerson}
+              onCreateComment={this.handleCreateComment}
+              onEditComment={this.handleEditComment}
+            />
+          </div>
         );
       case ReplyEnum.Mention:
+        isUnread = !(i.view as PersonMentionView).person_mention!.read;
         return (
-          <CommentNodes
+          <div
             key={i.id}
-            nodes={[
-              {
-                comment_view: i.view as PersonMentionView,
-                children: [],
-                depth: 0,
-              },
-            ]}
-            viewType={CommentViewType.Flat}
-            markable
-            showCommunity
-            showContext
-            enableDownvotes={enableDownvotes(siteRes)}
-            voteDisplayMode={voteDisplayMode(siteRes)}
-            allLanguages={siteRes.all_languages}
-            siteLanguages={siteRes.discussion_languages}
-            onSaveComment={this.handleSaveComment}
-            onBlockPerson={this.handleBlockPerson}
-            onDeleteComment={this.handleDeleteComment}
-            onRemoveComment={this.handleRemoveComment}
-            onCommentVote={this.handleCommentVote}
-            onCommentReport={this.handleCommentReport}
-            onDistinguishComment={this.handleDistinguishComment}
-            onAddModToCommunity={this.handleAddModToCommunity}
-            onAddAdmin={this.handleAddAdmin}
-            onTransferCommunity={this.handleTransferCommunity}
-            onPurgeComment={this.handlePurgeComment}
-            onPurgePerson={this.handlePurgePerson}
-            onCommentReplyRead={this.handleCommentReplyRead}
-            onPersonMentionRead={this.handlePersonMentionRead}
-            onBanPersonFromCommunity={this.handleBanFromCommunity}
-            onBanPerson={this.handleBanPerson}
-            onCreateComment={this.handleCreateComment}
-            onEditComment={this.handleEditComment}
-          />
+            className={classNames({
+              "border-start border-4 border-primary ps-3": isUnread,
+            })}
+          >
+            <CommentNodes
+              nodes={[
+                {
+                  comment_view: i.view as PersonMentionView,
+                  children: [],
+                  depth: 0,
+                },
+              ]}
+              viewType={CommentViewType.Flat}
+              markable
+              showCommunity
+              showContext
+              enableDownvotes={enableDownvotes(siteRes)}
+              voteDisplayMode={voteDisplayMode(siteRes)}
+              allLanguages={siteRes.all_languages}
+              siteLanguages={siteRes.discussion_languages}
+              onSaveComment={this.handleSaveComment}
+              onBlockPerson={this.handleBlockPerson}
+              onDeleteComment={this.handleDeleteComment}
+              onRemoveComment={this.handleRemoveComment}
+              onCommentVote={this.handleCommentVote}
+              onCommentReport={this.handleCommentReport}
+              onDistinguishComment={this.handleDistinguishComment}
+              onAddModToCommunity={this.handleAddModToCommunity}
+              onAddAdmin={this.handleAddAdmin}
+              onTransferCommunity={this.handleTransferCommunity}
+              onPurgeComment={this.handlePurgeComment}
+              onPurgePerson={this.handlePurgePerson}
+              onCommentReplyRead={this.handleCommentReplyRead}
+              onPersonMentionRead={this.handlePersonMentionRead}
+              onBanPersonFromCommunity={this.handleBanFromCommunity}
+              onBanPerson={this.handleBanPerson}
+              onCreateComment={this.handleCreateComment}
+              onEditComment={this.handleEditComment}
+            />
+          </div>
         );
       case ReplyEnum.Message:
+        isUnread = !(i.view as PrivateMessageView).private_message!.read;
         return (
-          <PrivateMessage
+          <div
             key={i.id}
-            private_message_view={i.view as PrivateMessageView}
-            onDelete={this.handleDeleteMessage}
-            onMarkRead={this.handleMarkMessageAsRead}
-            onReport={this.handleMessageReport}
-            onCreate={this.handleCreateMessage}
-            onEdit={this.handleEditMessage}
-          />
+            className={classNames({
+              "border-start border-4 border-primary ps-3": isUnread,
+            })}
+          >
+            <PrivateMessage
+              private_message_view={i.view as PrivateMessageView}
+              onDelete={this.handleDeleteMessage}
+              onMarkRead={this.handleMarkMessageAsRead}
+              onReport={this.handleMessageReport}
+              onCreate={this.handleCreateMessage}
+              onEdit={this.handleEditMessage}
+            />
+          </div>
         );
       default:
         return <div />;

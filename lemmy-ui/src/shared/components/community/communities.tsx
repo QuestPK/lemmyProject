@@ -28,7 +28,7 @@ import {
   wrapClient,
 } from "../../services/HttpService";
 import { HtmlTags } from "../common/html-tags";
-import { Spinner } from "../common/icon";
+import { Icon, Spinner } from "../common/icon";
 import { ListingTypeSelect } from "../common/listing-type-select";
 import { Paginator } from "../common/paginator";
 import { SortSelect } from "../common/sort-select";
@@ -157,20 +157,20 @@ export class Communities extends Component<
         }
         return (
           <table id="community_table" className="table table-sm table-hover">
-            <thead className="pointer">
+            <thead>
               <tr>
                 <th>{I18NextService.i18n.t("name")}</th>
-                <th className="text-right">
+                <th className="text-right" style="cursor: help;">
                   {I18NextService.i18n.t("subscribers")}
                 </th>
-                <th className="text-right">
+                <th className="text-right" style="cursor: help;">
                   {I18NextService.i18n.t("users")} /{" "}
                   {I18NextService.i18n.t("month")}
                 </th>
-                <th className="text-right d-none d-lg-table-cell">
+                <th className="text-right d-none d-lg-table-cell" style="cursor: help;">
                   {I18NextService.i18n.t("posts")}
                 </th>
-                <th className="text-right d-none d-lg-table-cell">
+                <th className="text-right d-none d-lg-table-cell" style="cursor: help;">
                   {I18NextService.i18n.t("comments")}
                 </th>
                 <th></th>
@@ -270,7 +270,7 @@ export class Communities extends Component<
   searchForm() {
     return (
       <form className="row" onSubmit={linkEvent(this, this.handleSearchSubmit)}>
-        <div className="col-auto">
+        <div className="col-auto position-relative">
           <input
             type="text"
             id="communities-search"
@@ -281,6 +281,17 @@ export class Communities extends Component<
             required
             minLength={3}
           />
+          {this.state.searchText && (
+            <button
+              type="button"
+              className="btn btn-sm btn-link position-absolute end-0 top-50 translate-middle-y"
+              style="padding: 0.25rem 0.5rem;"
+              onClick={linkEvent(this, this.handleSearchClear)}
+              aria-label={I18NextService.i18n.t("clear")}
+            >
+              <Icon icon="x" classes="small" />
+            </button>
+          )}
         </div>
         <div className="col-auto">
           <label className="visually-hidden" htmlFor="communities-search">
@@ -332,6 +343,10 @@ export class Communities extends Component<
     i.context.router.history.push(
       `/search${getQueryString({ q: searchParamEncoded, type: "Communities", listingType })}`,
     );
+  }
+
+  handleSearchClear(i: Communities) {
+    i.setState({ searchText: "" });
   }
 
   static async fetchInitialData({

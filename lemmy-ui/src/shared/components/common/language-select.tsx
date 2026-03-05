@@ -52,11 +52,12 @@ export class LanguageSelect extends Component<LanguageSelectProps, any> {
       <div className="language-select mb-3">
         <label
           className={classNames(
-            "col-form-label",
+            "col-form-label fw-semibold",
             `col-sm-${this.props.multiple ? 3 : 2}`,
           )}
           htmlFor={this.id}
         >
+          <Icon icon="globe" classes="icon-inline me-1 text-muted" />
           {I18NextService.i18n.t(
             this.props.multiple ? "language_plural" : "language",
           )}

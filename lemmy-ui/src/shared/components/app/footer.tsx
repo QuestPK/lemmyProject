@@ -17,7 +17,7 @@ export class Footer extends Component<FooterProps, any> {
   render() {
     return (
       <footer className="app-footer container-lg navbar navbar-expand-md navbar-light navbar-bg p-3">
-        <div className="navbar-collapse">
+        {/* <div className="navbar-collapse">
           <ul className="navbar-nav ms-auto">
             {this.props.site?.version !== VERSION && (
               <li className="nav-item">
@@ -62,7 +62,7 @@ export class Footer extends Component<FooterProps, any> {
               </a>
             </li>
           </ul>
-        </div>
+        </div> */}
       </footer>
     );
   }

@@ -180,6 +180,7 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
     return (
       <div className="person-reports container-lg">
         <div className="row">
+          
           <div className="col-12">
             <HtmlTags
               title={this.documentTitle}
@@ -417,36 +418,78 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
 
   renderItemType(i: ItemType) {
     const siteRes = this.state.siteRes;
+    let isResolved = false;
+
     switch (i.type_) {
-      case MessageEnum.CommentReport:
+      case MessageEnum.CommentReport: {
+        isResolved = (i.view as CommentReportView).comment_report.resolved;
         return (
-          <CommentReport
+          <div
             key={i.id}
-            report={i.view as CommentReportView}
-            enableDownvotes={enableDownvotes(siteRes)}
-            voteDisplayMode={voteDisplayMode(siteRes)}
-            onResolveReport={this.handleResolveCommentReport}
-          />
+            className={classNames({
+              "opacity-50": isResolved,
+            })}
+          >
+            <CommentReport
+              report={i.view as CommentReportView}
+              enableDownvotes={enableDownvotes(siteRes)}
+              voteDisplayMode={voteDisplayMode(siteRes)}
+              onResolveReport={this.handleResolveCommentReport}
+            />
+            {isResolved && (
+              <div className="text-success small mt-2">
+                ✓ {I18NextService.i18n.t("resolved")}
+              </div>
+            )}
+          </div>
         );
-      case MessageEnum.PostReport:
+      }
+      case MessageEnum.PostReport: {
+        isResolved = (i.view as PostReportView).post_report.resolved;
         return (
-          <PostReport
+          <div
             key={i.id}
-            report={i.view as PostReportView}
-            enableDownvotes={enableDownvotes(siteRes)}
-            voteDisplayMode={voteDisplayMode(siteRes)}
-            enableNsfw={enableNsfw(siteRes)}
-            onResolveReport={this.handleResolvePostReport}
-          />
+            className={classNames({
+              "opacity-50": isResolved,
+            })}
+          >
+            <PostReport
+              report={i.view as PostReportView}
+              enableDownvotes={enableDownvotes(siteRes)}
+              voteDisplayMode={voteDisplayMode(siteRes)}
+              enableNsfw={enableNsfw(siteRes)}
+              onResolveReport={this.handleResolvePostReport}
+            />
+            {isResolved && (
+              <div className="text-success small mt-2">
+                ✓ {I18NextService.i18n.t("resolved")}
+              </div>
+            )}
+          </div>
         );
-      case MessageEnum.PrivateMessageReport:
+      }
+      case MessageEnum.PrivateMessageReport: {
+        isResolved = (i.view as PrivateMessageReportView).private_message_report
+          .resolved;
         return (
-          <PrivateMessageReport
+          <div
             key={i.id}
-            report={i.view as PrivateMessageReportView}
-            onResolveReport={this.handleResolvePrivateMessageReport}
-          />
+            className={classNames({
+              "opacity-50": isResolved,
+            })}
+          >
+            <PrivateMessageReport
+              report={i.view as PrivateMessageReportView}
+              onResolveReport={this.handleResolvePrivateMessageReport}
+            />
+            {isResolved && (
+              <div className="text-success small mt-2">
+                ✓ {I18NextService.i18n.t("resolved")}
+              </div>
+            )}
+          </div>
         );
+      }
       default:
         return <div />;
     }

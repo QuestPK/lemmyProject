@@ -382,6 +382,16 @@ export class AdminSettings extends Component<
         );
       case "success": {
         const bans = this.state.bannedRes.data.banned;
+        if (bans.length === 0) {
+          return (
+            <>
+              <h1 className="h4 mb-4">{I18NextService.i18n.t("banned_users")}</h1>
+              <div className="text-muted text-center py-4">
+                {I18NextService.i18n.t("no_users_are_currently_banned")}
+              </div>
+            </>
+          );
+        }
         return (
           <>
             <h1 className="h4 mb-4">{I18NextService.i18n.t("banned_users")}</h1>

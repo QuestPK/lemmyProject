@@ -184,7 +184,10 @@ const communityListing = (communities: CommunityView[]) => {
   return (
     communities.length > 0 && (
       <>
-        <h3>{I18NextService.i18n.t("communities")}</h3>
+        <h3>
+          {I18NextService.i18n.t("communities")}
+          <span className="badge bg-secondary ms-2">{communities.length}</span>
+        </h3>
         {communities.map(c => (
           <div>
             {getListing(
@@ -204,7 +207,10 @@ const personListing = (persons: PersonView[]) => {
   return (
     persons.length > 0 && (
       <>
-        <h3>{I18NextService.i18n.t("users")}</h3>
+        <h3>
+          {I18NextService.i18n.t("users")}
+          <span className="badge bg-secondary ms-2">{persons.length}</span>
+        </h3>
         {persons.map(p => (
           <div>
             {getListing(
@@ -224,7 +230,10 @@ const postListing = (posts: PostView[], siteRes: GetSiteResponse) => {
   return (
     posts.length > 0 && (
       <>
-        <h3>{I18NextService.i18n.t("posts")}</h3>
+        <h3>
+          {I18NextService.i18n.t("posts")}
+          <span className="badge bg-secondary ms-2">{posts.length}</span>
+        </h3>
         {posts.map(post_view => (
           <div>
             <PostListing
@@ -269,7 +278,10 @@ const commentListing = (comments: CommentView[], siteRes: GetSiteResponse) => {
   return (
     comments.length > 0 && (
       <>
-        <h3>{I18NextService.i18n.t("comments")}</h3>
+        <h3>
+          {I18NextService.i18n.t("comments")}
+          <span className="badge bg-secondary ms-2">{comments.length}</span>
+        </h3>
         {comments.map(c => (
           <div>
             <CommentNodes
@@ -839,6 +851,20 @@ export class Search extends Component<SearchRouteProps, SearchState> {
       persons_array.push(...(users ?? []));
     }
 
+    if (
+      comments_array.length === 0 &&
+      posts_array.length === 0 &&
+      communities_array.length === 0 &&
+      persons_array.length === 0
+    ) {
+      return (
+        <div className="text-muted text-center py-4">
+          <p>{I18NextService.i18n.t("no_results")}</p>
+         
+        </div>
+      );
+    }
+
     return (
       <>
         {communityListing(communities_array)}
@@ -868,7 +894,10 @@ export class Search extends Component<SearchRouteProps, SearchState> {
     if (comments.length === 0) {
       return (
         <div className="text-muted text-center py-4">
-          {I18NextService.i18n.t("no_results")}
+          <p>{I18NextService.i18n.t("no_results")}</p>
+          <p className="small">
+            {I18NextService.i18n.t("try_different_keywords")}
+          </p>
         </div>
       );
     }
@@ -926,7 +955,10 @@ export class Search extends Component<SearchRouteProps, SearchState> {
     if (posts.length === 0) {
       return (
         <div className="text-muted text-center py-4">
-          {I18NextService.i18n.t("no_results")}
+          <p>{I18NextService.i18n.t("no_results")}</p>
+          <p className="small">
+            {I18NextService.i18n.t("try_different_keywords")}
+          </p>
         </div>
       );
     }

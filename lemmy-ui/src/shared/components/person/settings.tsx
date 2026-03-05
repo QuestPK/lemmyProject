@@ -66,6 +66,7 @@ import { CommunityLink } from "../community/community-link";
 import { PersonListing } from "./person-listing";
 import { InitialFetchRequest } from "../../interfaces";
 import TotpModal from "../common/modal/totp-modal";
+import ConfirmationModal from "../common/modal/confirmation-modal";
 import { LoadingEllipses } from "../common/loading-ellipses";
 import {
   isBrowser,
@@ -142,6 +143,9 @@ interface SettingsState {
   importSettingsRes: RequestState<any>;
   exportSettingsRes: RequestState<any>;
   settingsFile?: File;
+  unblockPersonModal: { show: boolean; recipientId?: number };
+  unblockCommunityModal: { show: boolean; communityId?: number };
+  unblockInstanceModal: { show: boolean; instanceId?: number };
 }
 
 type FilterType = "user" | "community" | "instance";
@@ -244,6 +248,9 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
     show2faModal: false,
     importSettingsRes: EMPTY_REQUEST,
     exportSettingsRes: EMPTY_REQUEST,
+    unblockPersonModal: { show: false },
+    unblockCommunityModal: { show: false },
+    unblockInstanceModal: { show: false },
   };
 
   constructor(props: any, context: any) {
@@ -567,7 +574,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
                   className="btn btn-sm"
                   onClick={linkEvent(
                     { ctx: this, recipientId: pb.target.id },
-                    this.handleUnblockPerson,
+                    this.showUnblockPersonModal,
                   )}
                   data-tippy-content={I18NextService.i18n.t("unblock_user")}
                 >
@@ -577,6 +584,13 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
             </li>
           ))}
         </ul>
+        <ConfirmationModal
+          show={this.state.unblockPersonModal.show}
+          onYes={linkEvent(this, this.handleUnblockPerson)}
+          onNo={linkEvent(this, this.hideUnblockPersonModal)}
+          message={"Unblock user?"}
+          loadingMessage={I18NextService.i18n.t("unblocking")}
+        />
       </>
     );
   }
@@ -611,7 +625,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
                   className="btn btn-sm"
                   onClick={linkEvent(
                     { ctx: this, communityId: cb.community.id },
-                    this.handleUnblockCommunity,
+                    this.showUnblockCommunityModal,
                   )}
                   data-tippy-content={I18NextService.i18n.t(
                     "unblock_community",
@@ -623,6 +637,13 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
             </li>
           ))}
         </ul>
+        <ConfirmationModal
+          show={this.state.unblockCommunityModal.show}
+          onYes={linkEvent(this, this.handleUnblockCommunity)}
+          onNo={linkEvent(this, this.hideUnblockCommunityModal)}
+          message={"Unblock community?"}
+          loadingMessage={I18NextService.i18n.t("unblocking")}
+        />
       </>
     );
   }
@@ -656,7 +677,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
                   className="btn btn-sm"
                   onClick={linkEvent(
                     { ctx: this, instanceId: ib.instance.id },
-                    this.handleUnblockInstance,
+                    this.showUnblockInstanceModal,
                   )}
                   data-tippy-content={I18NextService.i18n.t("unblock_instance")}
                 >
@@ -666,6 +687,13 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
             </li>
           ))}
         </ul>
+        <ConfirmationModal
+          show={this.state.unblockInstanceModal.show}
+          onYes={linkEvent(this, this.handleUnblockInstance)}
+          onNo={linkEvent(this, this.hideUnblockInstanceModal)}
+          message={I18NextService.i18n.t("unblock_instance_confirm")}
+          loadingMessage={I18NextService.i18n.t("unblocking")}
+        />
       </>
     );
   }
@@ -1152,27 +1180,28 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
   deleteAccountForm() {
     return (
       <>
-        <h2 className="h5">{I18NextService.i18n.t("delete_account")}</h2>
-        <form
-          className="mb-3"
-          onSubmit={linkEvent(this, this.handleDeleteAccount)}
-        >
-          <button
-            type="button"
-            className="btn d-block btn-danger"
-            onClick={linkEvent(this, this.handleDeleteAccountShowConfirmToggle)}
+        <div className="border border-danger rounded p-3 bg-danger bg-opacity-10">
+          <h2 className="h5 text-danger">{I18NextService.i18n.t("delete_account")}</h2>
+          <form
+            className="mb-3"
+            onSubmit={linkEvent(this, this.handleDeleteAccount)}
           >
-            {I18NextService.i18n.t("delete_account")}
-          </button>
-          {this.state.deleteAccountShowConfirm && (
-            <>
-              <label
-                className="my-2 alert alert-danger d-block"
-                role="alert"
-                htmlFor="password-delete-account"
-              >
-                {I18NextService.i18n.t("delete_account_confirm")}
-              </label>
+            <button
+              type="button"
+              className="btn d-block btn-danger"
+              onClick={linkEvent(this, this.handleDeleteAccountShowConfirmToggle)}
+            >
+              {I18NextService.i18n.t("delete_account")}
+            </button>
+            {this.state.deleteAccountShowConfirm && (
+              <>
+                <label
+                  className="my-2 alert alert-danger d-block"
+                  role="alert"
+                  htmlFor="password-delete-account"
+                >
+                  {I18NextService.i18n.t("delete_account_confirm")}
+                </label>
               <PasswordInput
                 id="password-delete-account"
                 value={this.state.deleteAccountForm.password}
@@ -1224,7 +1253,8 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               </button>
             </>
           )}
-        </form>
+          </form>
+        </div>
       </>
     );
   }
@@ -1379,18 +1409,16 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
     }
   }
 
-  async handleUnblockPerson({
-    ctx,
-    recipientId,
-  }: {
-    ctx: Settings;
-    recipientId: number;
-  }) {
-    const res = await HttpService.client.blockPerson({
-      person_id: recipientId,
-      block: false,
-    });
-    ctx.personBlock(res);
+  async handleUnblockPerson(i: Settings) {
+    const { recipientId } = i.state.unblockPersonModal;
+    if (recipientId) {
+      const res = await HttpService.client.blockPerson({
+        person_id: recipientId,
+        block: false,
+      });
+      i.personBlock(res);
+      i.hideUnblockPersonModal(i);
+    }
   }
 
   async handleBlockCommunity({ value }: Choice) {
@@ -1403,13 +1431,15 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
     }
   }
 
-  async handleUnblockCommunity(i: { ctx: Settings; communityId: number }) {
-    if (myAuth()) {
+  async handleUnblockCommunity(i: Settings) {
+    const { communityId } = i.state.unblockCommunityModal;
+    if (myAuth() && communityId) {
       const res = await HttpService.client.blockCommunity({
-        community_id: i.communityId,
+        community_id: communityId,
         block: false,
       });
-      i.ctx.communityBlock(res);
+      i.communityBlock(res);
+      i.hideUnblockCommunityModal(i);
     }
   }
 
@@ -1424,18 +1454,58 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
     }
   }
 
-  async handleUnblockInstance({
-    ctx,
-    instanceId,
-  }: {
-    ctx: Settings;
-    instanceId: number;
-  }) {
-    const res = await HttpService.client.blockInstance({
-      block: false,
-      instance_id: instanceId,
-    });
-    ctx.instanceBlock(instanceId, res);
+  async handleUnblockInstance(i: Settings) {
+    const { instanceId } = i.state.unblockInstanceModal;
+    if (instanceId) {
+      const res = await HttpService.client.blockInstance({
+        block: false,
+        instance_id: instanceId,
+      });
+      i.instanceBlock(instanceId, res);
+      i.hideUnblockInstanceModal(i);
+    }
+  }
+
+  showUnblockPersonModal(i: { ctx: Settings; recipientId: number }) {
+    i.ctx.setState(s => (
+      (s.unblockPersonModal = {
+        show: true,
+        recipientId: i.recipientId,
+      }),
+      s
+    ));
+  }
+
+  hideUnblockPersonModal(i: Settings) {
+    i.setState(s => ((s.unblockPersonModal = { show: false }), s));
+  }
+
+  showUnblockCommunityModal(i: { ctx: Settings; communityId: number }) {
+    i.ctx.setState(s => (
+      (s.unblockCommunityModal = {
+        show: true,
+        communityId: i.communityId,
+      }),
+      s
+    ));
+  }
+
+  hideUnblockCommunityModal(i: Settings) {
+    i.setState(s => ((s.unblockCommunityModal = { show: false }), s));
+  }
+
+  showUnblockInstanceModal(i: { ctx: Settings; instanceId: number }) {
+    i.ctx.setState(s => (
+      (s.unblockInstanceModal = {
+        show: true,
+        instanceId: i.instanceId,
+      }),
+      s
+    ));
+  }
+
+  hideUnblockInstanceModal(i: Settings) {
+    i.setState(s => ((s.unblockInstanceModal = { show: false }), s));
   }
 
   handleShowNsfwChange(i: Settings, event: any) {

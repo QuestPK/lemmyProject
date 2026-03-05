@@ -267,8 +267,10 @@ export class CreatePost extends Component<
           path={this.context.router.route.match.url}
         />
         <div className="row">
-          <div id="createPostForm" className="col-12 col-lg-6 offset-lg-3 mb-4">
+          <div id="createPostForm" className="col-12 col-lg-9 mb-4">
             <h1 className="h4 mb-4">{I18NextService.i18n.t("create_post")}</h1>
+            <div className="card">
+              <div className="card-body p-4">
             <PostForm
               key={this.state.resetCounter}
               onCreate={this.handlePostCreate}
@@ -296,6 +298,8 @@ export class CreatePost extends Component<
               onCopySuggestedTitle={this.handleCopySuggestedTitle}
               isNsfwCommunity={selectedCommunityIsNsfw}
             />
+              </div>
+            </div>
           </div>
         </div>
       </div>

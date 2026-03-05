@@ -291,11 +291,13 @@ function handleImageDelete(i: PostForm) {
   }));
 }
 
+const ENGLISH_LANGUAGE_ID = 37;
+
 export class PostForm extends Component<PostFormProps, PostFormState> {
   state: PostFormState = {
     suggestedPostsRes: EMPTY_REQUEST,
     metadataRes: EMPTY_REQUEST,
-    form: {},
+    form: { language_id: ENGLISH_LANGUAGE_ID },
     imageLoading: false,
     imageDeleteUrl: "",
     communitySearchLoading: false,
@@ -443,7 +445,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
           }
         />
         <div className="mb-3 row">
-          <label className="col-sm-2 col-form-label" htmlFor="post-title">
+          <label className="col-sm-2 col-form-label fw-semibold" htmlFor="post-title">
+            <Icon icon="edit" classes="icon-inline me-1 text-muted" />
             {I18NextService.i18n.t("title")}
           </label>
           <div className="col-sm-10">
@@ -471,7 +474,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
         </div>
 
         <div className="mb-3 row">
-          <label className="col-sm-2 col-form-label" htmlFor="post-url">
+          <label className="col-sm-2 col-form-label fw-semibold" htmlFor="post-url">
+            <Icon icon="link" classes="icon-inline me-1 text-muted" />
             {I18NextService.i18n.t("url")}
           </label>
           <div className="col-sm-10">
@@ -515,9 +519,9 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
         </div>
 
         <div className="mb-3 row">
-          <label htmlFor="file-upload" className={"col-sm-2 col-form-label"}>
+          <label htmlFor="file-upload" className={"col-sm-2 col-form-label fw-semibold"}>
+            <Icon icon="image" classes="icon-inline me-1 text-muted" />
             {capitalizeFirstLetter(I18NextService.i18n.t("image"))}
-            <Icon icon="image" classes="icon-inline ms-1" />
           </label>
           <div className="col-sm-10">
             <input
@@ -585,9 +589,10 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
         {!isImage(url || "") && (
           <div className="mb-3 row">
             <label
-              className="col-sm-2 col-form-label"
+              className="col-sm-2 col-form-label fw-semibold"
               htmlFor="post-custom-thumbnail"
             >
+              <Icon icon="image" classes="icon-inline me-1 text-muted" />
               {I18NextService.i18n.t("custom_thumbnail_url")}
             </label>
             <div className="col-sm-10">
@@ -605,7 +610,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
         )}
 
         <div className="mb-3 row">
-          <label className="col-sm-2 col-form-label">
+          <label className="col-sm-2 col-form-label fw-semibold">
+            <Icon icon="file-text" classes="icon-inline me-1 text-muted" />
             {I18NextService.i18n.t("body")}
           </label>
           <div className="col-sm-10">
@@ -630,7 +636,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
         />
         {url && isImage(url) && (
           <div className="mb-3 row">
-            <label className="col-sm-2 col-form-label" htmlFor="post-alt-text">
+            <label className="col-sm-2 col-form-label fw-semibold" htmlFor="post-alt-text">
+              <Icon icon="image" classes="icon-inline me-1 text-muted" />
               {I18NextService.i18n.t("column_alttext")}
             </label>
             <div className="col-sm-10">
@@ -650,7 +657,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
         )}
         {!this.props.post_view && (
           <div className="mb-3 row">
-            <label className="col-sm-2 col-form-label" htmlFor="post-community">
+            <label className="col-sm-2 col-form-label fw-semibold" htmlFor="post-community">
+              <Icon icon="users" classes="icon-inline me-1 text-muted" />
               {I18NextService.i18n.t("community")}
             </label>
             <div className="col-sm-10">
@@ -672,17 +680,22 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
           </div>
         )}
         {this.props.enableNsfw && !this.props.isNsfwCommunity && (
-          <div className="form-check mb-3">
-            <input
-              className="form-check-input"
-              id="post-nsfw"
-              type="checkbox"
-              checked={this.state.form.nsfw}
-              onChange={linkEvent(this, handlePostNsfwChange)}
-            />
-            <label className="form-check-label" htmlFor="post-nsfw">
+          <div className="mb-3 row align-items-center">
+            <legend className="col-form-label col-sm-9 fw-semibold pt-0">
+              <Icon icon="alert-triangle" classes="icon-inline me-1 text-muted" />
               {I18NextService.i18n.t("nsfw")}
-            </label>
+            </legend>
+            <div className="col-sm-3 d-flex justify-content-end">
+              <div className="form-check form-switch">
+                <input
+                  className="form-check-input"
+                  id="post-nsfw"
+                  type="checkbox"
+                  checked={this.state.form.nsfw}
+                  onChange={linkEvent(this, handlePostNsfwChange)}
+                />
+              </div>
+            </div>
           </div>
         )}
         <input

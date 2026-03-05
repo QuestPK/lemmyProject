@@ -59,27 +59,41 @@ export class RegistrationApplication extends Component<
 
     return (
       <div className="registration-application">
-        <div>
-          {I18NextService.i18n.t("applicant")}:{" "}
-          <PersonListing person={a.creator} />
-        </div>
-        <div>
-          {I18NextService.i18n.t("created")}:{" "}
-          <MomentTime showAgo published={ra.published} />
-        </div>
-        <div>{I18NextService.i18n.t("answer")}:</div>
-        <div
-          className="md-div"
-          dangerouslySetInnerHTML={mdToHtml(ra.answer, () =>
-            this.forceUpdate(),
-          )}
-        />
-        {a.creator_local_user.email && (
+        <div className="mb-2">
+          <small className="text-muted">
+            {I18NextService.i18n.t("applicant")}
+          </small>
           <div>
-            {I18NextService.i18n.t("email")}:&nbsp;
-            <a href={`mailto:${a.creator_local_user.email}`}>
-              {a.creator_local_user.email}
-            </a>
+            <PersonListing person={a.creator} />
+          </div>
+        </div>
+        <div className="mb-2">
+          <small className="text-muted">
+            {I18NextService.i18n.t("created")}
+          </small>
+          <div>
+            <MomentTime showAgo published={ra.published} />
+          </div>
+        </div>
+        <div className="mb-2">
+          <small className="text-muted">{I18NextService.i18n.t("answer")}</small>
+          <div
+            className="md-div"
+            dangerouslySetInnerHTML={mdToHtml(ra.answer, () =>
+              this.forceUpdate(),
+            )}
+          />
+        </div>
+        {a.creator_local_user.email && (
+          <div className="mb-2">
+            <small className="text-muted">
+              {I18NextService.i18n.t("email")}
+            </small>
+            <div>
+              <a href={`mailto:${a.creator_local_user.email}`}>
+                {a.creator_local_user.email}
+              </a>
+            </div>
           </div>
         )}
 
@@ -113,19 +127,17 @@ export class RegistrationApplication extends Component<
         )}
 
         {this.state.denyExpanded && (
-          <div className="mb-3 row">
-            <label className="col-sm-2 col-form-label">
-              {I18NextService.i18n.t("deny_reason")}
+          <div className="mb-3">
+            <label className="form-label mb-2">
+              {I18NextService.i18n.t("enter_reason_for_denial")}
             </label>
-            <div className="col-sm-10">
-              <MarkdownTextArea
-                initialContent={this.state.denyReason}
-                onContentChange={this.handleDenyReasonChange}
-                hideNavigationWarnings
-                allLanguages={[]}
-                siteLanguages={[]}
-              />
-            </div>
+            <MarkdownTextArea
+              initialContent={this.state.denyReason}
+              onContentChange={this.handleDenyReasonChange}
+              hideNavigationWarnings
+              allLanguages={[]}
+              siteLanguages={[]}
+            />
           </div>
         )}
         {(!ra.admin_id || (ra.admin_id && !accepted)) && (

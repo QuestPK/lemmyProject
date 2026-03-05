@@ -226,23 +226,27 @@ export class RegistrationApplications extends Component<
       apps = apps.filter(ra => !ra.creator_local_user.accepted_application);
     }
     if (apps.length === 0) {
+      const emptyMessage = "no_results";
       return (
         <div className="text-muted text-center py-4">
-          {I18NextService.i18n.t("no_results")}
+          {I18NextService.i18n.t(emptyMessage)}
         </div>
       );
     }
     return (
       <div>
         {apps.map(ra => (
-          <>
-            <hr />
-            <RegistrationApplication
-              key={ra.registration_application.id}
-              application={ra}
-              onApproveApplication={this.handleApproveApplication}
-            />
-          </>
+          <div
+            key={ra.registration_application.id}
+            className="card mb-3 border-1"
+          >
+            <div className="card-body">
+              <RegistrationApplication
+                application={ra}
+                onApproveApplication={this.handleApproveApplication}
+              />
+            </div>
+          </div>
         ))}
       </div>
     );

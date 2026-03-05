@@ -45,7 +45,7 @@ export class CreateCommunity extends Component<
           path={this.context.router.route.match.url}
         />
         <div className="row">
-          <div className="col-12 col-lg-6 offset-lg-3 mb-4">
+          <div className="col-12 col-lg-9 mb-4">
             <h1 className="h4 mb-4 mt-2 fw-bold">
               {I18NextService.i18n.t("create_community")}
             </h1>

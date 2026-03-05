@@ -188,7 +188,7 @@ export class Sidebar extends Component<SidebarProps, SidebarState> {
                 </>
               )}
               {!myUserInfo && (
-                <div className="alert alert-info" role="alert">
+                <div className="alert alert-info mt-3" role="alert">
                   <T
                     i18nKey="community_not_logged_in_alert"
                     interpolation={{
