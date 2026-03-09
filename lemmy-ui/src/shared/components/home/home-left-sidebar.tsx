@@ -7,45 +7,48 @@ import { Icon } from "../common/icon";
 
 interface HomeLeftSidebarProps {
   siteRes: GetSiteResponse;
-  currentLocation: string;
+  currentView: "home" | "popular" | "explore" | "create_post" | "create_community";
+  onViewChange?: (view: "home" | "popular" | "explore" | "create_post" | "create_community") => void;
 }
 
 export class HomeLeftSidebar extends Component<HomeLeftSidebarProps, Record<string, never>> {
   render() {
-    const { siteRes, currentLocation } = this.props;
+    const { siteRes, currentView, onViewChange } = this.props;
     const person = UserService.Instance.myUserInfo?.local_user_view.person;
     const canCreate = canCreateCommunity(siteRes);
+
+    const handleClick = (view: HomeLeftSidebarProps["currentView"]) => {
+      onViewChange?.(view);
+    };
 
     return (
       <nav className="home-left-sidebar d-flex flex-column">
         {/* Main navigation */}
         <section className="left-sidebar-section mb-1">
-          <NavLink
-            to="/"
-            exact
-            className="left-sidebar-item"
-            activeClassName="active"
+          <button
+            className={`left-sidebar-item border-0 w-100 text-start ${currentView === "home" ? "active" : ""}`}
+            onClick={() => handleClick("home")}
+            style="text-align: left;"
           >
             <Icon icon="house" classes="left-sidebar-icon" />
             <span>Home</span>
-          </NavLink>
-          <NavLink
-            to="/?dataType=Post&sort=TopDay&listingType=All"
-            className="left-sidebar-item"
-            activeClassName="active"
-            isActive={() => false}
+          </button>
+          <button
+            className={`left-sidebar-item border-0 w-100 text-start ${currentView === "popular" ? "active" : ""}`}
+            onClick={() => handleClick("popular")}
+            style="text-align: left;"
           >
             <Icon icon="flame" classes="left-sidebar-icon" />
             <span>Popular</span>
-          </NavLink>
-          <NavLink
-            to="/communities"
-            className="left-sidebar-item"
-            activeClassName="active"
+          </button>
+          <button
+            className={`left-sidebar-item border-0 w-100 text-start ${currentView === "explore" ? "active" : ""}`}
+            onClick={() => handleClick("explore")}
+            style="text-align: left;"
           >
             <Icon icon="compass" classes="left-sidebar-icon" />
             <span>Explore</span>
-          </NavLink>
+          </button>
         </section>
 
         <hr className="left-sidebar-divider" />
@@ -57,36 +60,29 @@ export class HomeLeftSidebar extends Component<HomeLeftSidebarProps, Record<stri
           </div>
           {person ? (
             <>
-              <NavLink
-                to={{
-                  pathname: "/create_post",
-                  search: "",
-                  hash: "",
-                  key: "",
-                  state: { prevPath: currentLocation },
-                }}
-                className="left-sidebar-item"
-                activeClassName="active"
+              <button
+                className={`left-sidebar-item border-0 w-100 text-start ${currentView === "create_post" ? "active" : ""}`}
+                onClick={() => handleClick("create_post")}
+                style="text-align: left;"
               >
                 <Icon icon="edit" classes="left-sidebar-icon" />
                 <span>{I18NextService.i18n.t("create_post")}</span>
-              </NavLink>
+              </button>
               {canCreate && (
-                <NavLink
-                  to="/create_community"
-                  className="left-sidebar-item"
-                  activeClassName="active"
+                <button
+                  className={`left-sidebar-item border-0 w-100 text-start ${currentView === "create_community" ? "active" : ""}`}
+                  onClick={() => handleClick("create_community")}
+                  style="text-align: left;"
                 >
                   <Icon icon="users" classes="left-sidebar-icon" />
                   <span>{I18NextService.i18n.t("create_community")}</span>
-                </NavLink>
+                </button>
               )}
             </>
           ) : (
             <NavLink
               to="/login"
               className="left-sidebar-item"
-              activeClassName="active"
             >
               <Icon icon="edit" classes="left-sidebar-icon" />
               <span>{I18NextService.i18n.t("create_post")}</span>

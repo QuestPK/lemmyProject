@@ -41,6 +41,7 @@ import {
   CreateCommentReport,
   CreatePostLike,
   CreatePostReport,
+  CreateCommunity,
   DeleteComment,
   DeletePost,
   DistinguishComment,
@@ -100,6 +101,9 @@ import { PostListings } from "../post/post-listings";
 import { SiteSidebar } from "./site-sidebar";
 import { HomeSidePanels } from "./home-side-panels";
 import { HomeLeftSidebar } from "./home-left-sidebar";
+import { HomeCommunityView } from "./home-communities-view";
+import { PostForm } from "../post/post-form";
+import { CommunityForm } from "../community/community-form";
 import { PaginatorCursor } from "../common/paginator-cursor";
 import { getHttpBaseInternal } from "../../utils/env";
 import {
@@ -123,6 +127,7 @@ interface HomeState {
   tagline?: string;
   siteRes: GetSiteResponse;
   isIsomorphic: boolean;
+  currentView: "home" | "popular" | "explore" | "create_post" | "create_community";
 }
 
 interface HomeProps {
@@ -258,6 +263,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
     showSidebarMobile: false,
     subscribedCollapsed: false,
     isIsomorphic: false,
+    currentView: "home",
   };
 
   loadingSettled(): boolean {
@@ -405,6 +411,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
           local_site: { site_setup },
         },
       },
+      currentView,
     } = this.state;
 
     return (
@@ -419,32 +426,94 @@ export class Home extends Component<HomeRouteProps, HomeState> {
             <aside className="d-none d-lg-block col-lg-2 home-left-sidebar-col">
               <HomeLeftSidebar
                 siteRes={this.state.siteRes}
-                currentLocation={this.context.router.history.location.pathname}
+                currentView={this.state.currentView}
+                onViewChange={this.handleViewChange}
               />
             </aside>
             {/* Main content */}
-            <div className="col-12 col-lg-7 col-xl-7 home-main-col px-lg-3">
+            <div className={`${currentView === "home" || currentView === "popular" ? "col-12 col-lg-7 col-xl-7" : "col-12 col-lg-8"} home-main-col px-lg-3`}>
               <DonationDialog site={this.state.siteRes} />
-              {tagline && (
-                <div
-                  id="tagline"
-                  dangerouslySetInnerHTML={mdToHtml(tagline, () =>
-                    this.forceUpdate(),
+              {currentView === "home" || currentView === "popular" ? (
+                <>
+                  {tagline && (
+                    <div
+                      id="tagline"
+                      dangerouslySetInnerHTML={mdToHtml(tagline, () =>
+                        this.forceUpdate(),
+                      )}
+                    ></div>
                   )}
-                ></div>
-              )}
-              <div className="d-block d-md-none">{this.mobileView}</div>
-              {this.posts}
+                  <div className="d-block d-md-none">{this.mobileView}</div>
+                  {this.posts}
+                </>
+              ) : currentView === "explore" ? (
+                <HomeCommunityView siteRes={this.state.siteRes} />
+              ) : currentView === "create_post" ? (
+                <div className="p-3">
+                  <h4 className="mb-3">{I18NextService.i18n.t("create_post")}</h4>
+                  <div className="card">
+                    <div className="card-body p-4">
+                      <PostForm
+                    allLanguages={this.state.siteRes.all_languages}
+                    siteLanguages={this.state.siteRes.discussion_languages}
+                    voteDisplayMode={voteDisplayMode(this.state.siteRes)}
+                    isNsfwCommunity={false}
+                    enableNsfw={enableNsfw(this.state.siteRes)}
+                    enableDownvotes={enableDownvotes(this.state.siteRes)}
+                    loading={false}
+                    onCreate={(form, bypass) => {
+                      bypass();
+                      HttpService.client.createPost(form).then(res => {
+                        if (res.state === "success") {
+                          this.props.history.push(
+                            `/post/${res.data.post_view.post.id}`,
+                          );
+                        }
+                      });
+                    }}
+                    onCancel={() => this.handleViewChange("home")}
+                  />
+                    </div>
+                  </div>
+                </div>
+              ) : currentView === "create_community" ? (
+                <div className="p-3">
+                  <h4 className="mb-3">{I18NextService.i18n.t("create_community")}</h4>
+                  <CommunityForm
+                    allLanguages={this.state.siteRes.all_languages}
+                    siteLanguages={this.state.siteRes.discussion_languages}
+                    loading={false}
+                    onUpsertCommunity={form => {
+                      HttpService.client
+                        .createCommunity(form as CreateCommunity)
+                        .then(res => {
+                          if (res.state === "success") {
+                            this.props.history.push(
+                              `/c/${res.data.community_view.community.name}`,
+                            );
+                          }
+                        });
+                    }}
+                    onCancel={() => this.handleViewChange("home")}
+                  />
+                </div>
+              ) : null}
             </div>
-            {/* Right sidebar - medium+ */}
-            <aside className="d-none d-md-block col-md-4 col-lg-3 home-right-sidebar-col">
-              {this.mySidebar}
-            </aside>
+            {/* Right sidebar - medium+, hidden when showing forms */}
+            {(currentView === "home" || currentView === "popular") && (
+              <aside className="d-none d-md-block col-md-4 col-lg-3 home-right-sidebar-col">
+                {this.mySidebar}
+              </aside>
+            )}
           </div>
         )}
       </div>
     );
   }
+
+  handleViewChange = (view: "home" | "popular" | "explore" | "create_post" | "create_community") => {
+    this.setState({ currentView: view });
+  };
 
   get hasFollows(): boolean {
     const mui = UserService.Instance.myUserInfo;
