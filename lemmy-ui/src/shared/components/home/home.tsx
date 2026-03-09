@@ -54,6 +54,8 @@ import {
   GetSiteResponse,
   HidePost,
   LemmyHttp,
+  ListCommunities,
+  ListCommunitiesResponse,
   ListingType,
   LockPost,
   MarkCommentReplyAsRead,
@@ -97,6 +99,7 @@ import { SortSelect } from "../common/sort-select";
 import { CommunityLink } from "../community/community-link";
 import { PostListings } from "../post/post-listings";
 import { SiteSidebar } from "./site-sidebar";
+import { HomeSidePanels } from "./home-side-panels";
 import { PaginatorCursor } from "../common/paginator-cursor";
 import { getHttpBaseInternal } from "../../utils/env";
 import {
@@ -112,6 +115,8 @@ import { DonationDialog } from "./donation_dialog";
 interface HomeState {
   postsRes: RequestState<GetPostsResponse>;
   commentsRes: RequestState<GetCommentsResponse>;
+  topCommunitiesRes: RequestState<ListCommunitiesResponse>;
+  topPostsRes: RequestState<GetPostsResponse>;
   showSubscribedMobile: boolean;
   showSidebarMobile: boolean;
   subscribedCollapsed: boolean;
@@ -246,6 +251,8 @@ export class Home extends Component<HomeRouteProps, HomeState> {
   state: HomeState = {
     postsRes: EMPTY_REQUEST,
     commentsRes: EMPTY_REQUEST,
+    topCommunitiesRes: EMPTY_REQUEST,
+    topPostsRes: EMPTY_REQUEST,
     siteRes: this.isoData.site_res,
     showSubscribedMobile: false,
     showSidebarMobile: false,
@@ -326,6 +333,9 @@ export class Home extends Component<HomeRouteProps, HomeState> {
       isBrowser()
     ) {
       await this.fetchData(this.props);
+    }
+    if (isBrowser()) {
+      this.fetchSidePanelData();
     }
   }
 
@@ -486,12 +496,6 @@ export class Home extends Component<HomeRouteProps, HomeState> {
 
     return (
       <div id="sidebarContainer">
-        <SiteSidebar
-          site={site}
-          admins={admins}
-          counts={counts}
-          showLocal={showLocal(this.isoData)}
-        />
         {this.hasFollows && (
           <div className="accordion">
             <section
@@ -502,6 +506,16 @@ export class Home extends Component<HomeRouteProps, HomeState> {
             </section>
           </div>
         )}
+        <HomeSidePanels
+          topCommunitiesRes={this.state.topCommunitiesRes}
+          topPostsRes={this.state.topPostsRes}
+        />
+        <SiteSidebar
+          site={site}
+          admins={admins}
+          counts={counts}
+          showLocal={showLocal(this.isoData)}
+        />
       </div>
     );
   }
@@ -742,6 +756,23 @@ export class Home extends Component<HomeRouteProps, HomeState> {
         </div>
       </div>
     );
+  }
+
+  async fetchSidePanelData() {
+    const [topCommunitiesRes, topPostsRes] = await Promise.all([
+      HttpService.client.listCommunities({
+        type_: "Local",
+        sort: "TopMonth",
+        limit: 5,
+      }),
+      HttpService.client.getPosts({
+        type_: "Local",
+        sort: "TopMonth",
+        limit: 5,
+        saved_only: false,
+      }),
+    ]);
+    this.setState({ topCommunitiesRes, topPostsRes });
   }
 
   fetchDataToken?: symbol;

@@ -11843,5 +11843,14 @@ textarea.form-control-lg {
     display: none !important;
   }
 }
+[data-bs-theme=dark] {
+  --bs-primary: #ff4500;
+  --bs-primary-rgb: 255, 69, 0;
+  --bs-link-color: #ff4500;
+  --bs-link-hover-color: #ff6a33;
+  --bs-link-color-rgb: 255, 69, 0;
+  --bs-primary-text-emphasis: #ff4500;
+  --bs-focus-ring-color: rgba(255, 69, 0, 0.25);
+}
 
 /*# sourceMappingURL=darkly.css.map */

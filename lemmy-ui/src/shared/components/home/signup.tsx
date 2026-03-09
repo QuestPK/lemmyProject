@@ -265,7 +265,7 @@ export class Signup extends Component<
           </>
         )}
         {this.renderCaptcha()}
-        <div className="mb-3 row">
+        {/* <div className="mb-3 row">
           <div className="col-sm-10">
             <div className="form-check">
               <input
@@ -280,7 +280,7 @@ export class Signup extends Component<
               </label>
             </div>
           </div>
-        </div>
+        </div> */}
         <input
           tabIndex={-1}
           autoComplete="false"

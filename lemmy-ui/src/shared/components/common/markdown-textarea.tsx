@@ -668,9 +668,10 @@ export class MarkdownTextArea extends Component<
         end + afterChars.length,
       );
     } else {
+      const insertPos = content.length;
       textarea.setSelectionRange(
-        start + beforeChars.length,
-        end + emptyChars.length + afterChars.length,
+        insertPos + beforeChars.length,
+        insertPos + beforeChars.length + emptyChars.length,
       );
     }
 
