@@ -35,6 +35,7 @@ interface PostListingsProps {
   siteLanguages: number[];
   showCommunity?: boolean;
   removeDuplicates?: boolean;
+  showBodyPreview?: boolean;
   enableDownvotes?: boolean;
   voteDisplayMode: LocalUserVoteDisplayMode;
   enableNsfw?: boolean;
@@ -82,6 +83,7 @@ export class PostListings extends Component<PostListingsProps, any> {
                 post_view={post_view}
                 crossPosts={this.duplicatesMap.get(post_view.post.id)}
                 showCommunity={this.props.showCommunity}
+                showBodyPreview={this.props.showBodyPreview}
                 enableDownvotes={this.props.enableDownvotes}
                 voteDisplayMode={this.props.voteDisplayMode}
                 enableNsfw={this.props.enableNsfw}

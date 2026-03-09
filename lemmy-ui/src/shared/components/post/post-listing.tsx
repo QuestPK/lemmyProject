@@ -78,6 +78,7 @@ interface PostListingProps {
    * Controls whether to show both the body *and* the metadata preview card
    */
   showBody?: boolean;
+  showBodyPreview?: boolean;
   hideImage?: boolean;
   enableDownvotes?: boolean;
   voteDisplayMode: LocalUserVoteDisplayMode;
@@ -224,6 +225,17 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
       </article>
     ) : (
       <></>
+    );
+  }
+
+  bodyPreview() {
+    const body = this.postView.post.body;
+    if (!body || !this.props.showBodyPreview) return <></>;
+    const snippet = body.length > 300 ? body.slice(0, 300) + "…" : body;
+    return (
+      <p className="post-body-preview small text-muted mb-1">
+        {snippet}
+      </p>
     );
   }
 
@@ -800,6 +812,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
 
               {/* If it has a thumbnail, do a right aligned thumbnail */}
               {this.mobileThumbnail()}
+              {this.bodyPreview()}
 
               {this.commentsLine(true)}
               {this.duplicatesLine()}
@@ -830,6 +843,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
                 </div>
                 <div className="col flex-grow-1">
                   {this.postTitleLine()}
+                  {this.bodyPreview()}
                   {this.createdLine()}
                   {this.commentsLine()}
                   {this.duplicatesLine()}

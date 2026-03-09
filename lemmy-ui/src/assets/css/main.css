@@ -570,3 +570,199 @@ br.big {
 .side-panel-post-title:hover {
   text-decoration: underline !important;
 }
+
+/* Home left sidebar */
+.home-left-sidebar-col {
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+.home-left-sidebar {
+  padding: 0.75rem 0.5rem;
+}
+
+.left-sidebar-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.left-sidebar-section-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color, #6c757d);
+  padding: 0.25rem 0.75rem 0.25rem;
+  margin-bottom: 0.15rem;
+}
+
+.left-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--bs-body-color);
+  text-decoration: none;
+  transition: background-color 0.12s ease;
+}
+
+.left-sidebar-item:hover {
+  background-color: var(--bs-tertiary-bg, rgba(0,0,0,0.06));
+  color: var(--bs-body-color);
+  text-decoration: none;
+}
+
+.left-sidebar-item.active {
+  background-color: var(--bs-primary-bg-subtle, rgba(255,69,0,0.12));
+  color: var(--bs-primary, #ff4500);
+  font-weight: 600;
+}
+
+.left-sidebar-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.left-sidebar-divider {
+  margin: 0.4rem 0.75rem;
+  opacity: 0.15;
+}
+
+/* Navbar centered search bar */
+.navbar-search-form {
+  position: relative;
+}
+
+.navbar-search-bar {
+  border: 1px solid var(--bs-border-color, rgba(0,0,0,0.15));
+  background-color: var(--bs-tertiary-bg, rgba(0,0,0,0.04));
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.navbar-search-bar:focus-within {
+  border-color: var(--bs-primary);
+  background-color: var(--bs-body-bg);
+  box-shadow: 0 0 0 0.15rem rgba(var(--bs-primary-rgb), 0.15);
+}
+
+.navbar-search-bar:hover:not(:focus-within) {
+  border-color: var(--bs-secondary-color, #6c757d);
+  background-color: var(--bs-secondary-bg, rgba(0,0,0,0.07));
+}
+
+.navbar-search-input {
+  outline: none;
+  color: var(--bs-body-color);
+  font-size: 0.875rem;
+  min-width: 0;
+}
+
+.navbar-search-input::placeholder {
+  color: var(--bs-secondary-color);
+}
+
+/* Search page styles */
+.search-page-form {
+  margin-top: 1rem;
+}
+
+.search-page-input-group {
+  border: 2px solid var(--bs-border-color);
+  background-color: var(--bs-body-bg);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.search-page-input-group:focus-within {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.15);
+}
+
+.search-page-icon {
+  color: var(--bs-secondary-color);
+  font-size: 1.1rem;
+}
+
+.search-page-input {
+  outline: none;
+  color: var(--bs-body-color);
+  font-size: 1.05rem;
+  padding: 0.35rem 0;
+}
+
+.search-page-input::placeholder {
+  color: var(--bs-secondary-color);
+}
+
+/* Search filters section */
+.search-filters {
+  padding: 0.75rem 1rem;
+  background-color: var(--bs-tertiary-bg, rgba(0,0,0,0.03));
+  border-radius: 0.5rem;
+  border: 1px solid var(--bs-border-color);
+}
+
+/* Make filters consistent inside search filters panel */
+.search-filters .sort-select,
+.search-filters .form-select {
+  font-size: 0.85rem;
+  padding: 0.3rem 1.75rem 0.3rem 0.6rem;
+  margin-right: 0 !important;
+}
+
+.search-filters .listing-type-select .btn {
+  font-size: 0.82rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.search-filters .form-check-input {
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.15rem;
+}
+
+.sort-type-help-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--bs-secondary-color) !important;
+  text-decoration: none;
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+
+.sort-type-help-icon:hover {
+  opacity: 1;
+}
+
+/* Search result section headings */
+.search-results-heading {
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bs-secondary-color);
+  margin-top: 1rem;
+}
+
+.search-results-badge {
+  font-size: 0.7rem;
+  padding: 0.2em 0.5em;
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+/* Post body preview snippet */
+.post-body-preview {
+  line-height: 1.45;
+  margin-top: 0.25rem;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}

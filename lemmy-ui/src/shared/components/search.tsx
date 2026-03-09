@@ -59,7 +59,7 @@ import {
 } from "../services/HttpService";
 import { CommentNodes } from "./comment/comment-nodes";
 import { HtmlTags } from "./common/html-tags";
-import { Spinner } from "./common/icon";
+import { Icon, Spinner } from "./common/icon";
 import { ListingTypeSelect } from "./common/listing-type-select";
 import { Paginator } from "./common/paginator";
 import { SearchableSelect } from "./common/searchable-select";
@@ -160,7 +160,7 @@ const Filter = ({
 }) => {
   return (
     <div className="col-sm-6">
-      <label className="mb-1" htmlFor={`${filterType}-filter`}>
+      <label className="form-label small text-muted mb-1" htmlFor={`${filterType}-filter`}>
         {capitalizeFirstLetter(I18NextService.i18n.t(filterType))}
       </label>
       <SearchableSelect
@@ -184,10 +184,10 @@ const communityListing = (communities: CommunityView[]) => {
   return (
     communities.length > 0 && (
       <>
-        <h3>
+        <h5 className="search-results-heading d-flex align-items-center gap-2 mb-2">
           {I18NextService.i18n.t("communities")}
-          <span className="badge bg-secondary ms-2">{communities.length}</span>
-        </h3>
+          <span className="badge bg-secondary search-results-badge">{communities.length}</span>
+        </h5>
         {communities.map(c => (
           <div>
             {getListing(
@@ -197,7 +197,7 @@ const communityListing = (communities: CommunityView[]) => {
             )}
           </div>
         ))}
-        <hr class="border m-2" />
+        <hr class="border my-3" />
       </>
     )
   );
@@ -207,10 +207,10 @@ const personListing = (persons: PersonView[]) => {
   return (
     persons.length > 0 && (
       <>
-        <h3>
+        <h5 className="search-results-heading d-flex align-items-center gap-2 mb-2">
           {I18NextService.i18n.t("users")}
-          <span className="badge bg-secondary ms-2">{persons.length}</span>
-        </h3>
+          <span className="badge bg-secondary search-results-badge">{persons.length}</span>
+        </h5>
         {persons.map(p => (
           <div>
             {getListing(
@@ -220,7 +220,7 @@ const personListing = (persons: PersonView[]) => {
             )}
           </div>
         ))}
-        <hr class="border m-2" />
+        <hr class="border my-3" />
       </>
     )
   );
@@ -230,10 +230,10 @@ const postListing = (posts: PostView[], siteRes: GetSiteResponse) => {
   return (
     posts.length > 0 && (
       <>
-        <h3>
+        <h5 className="search-results-heading d-flex align-items-center gap-2 mb-2">
           {I18NextService.i18n.t("posts")}
-          <span className="badge bg-secondary ms-2">{posts.length}</span>
-        </h3>
+          <span className="badge bg-secondary search-results-badge">{posts.length}</span>
+        </h5>
         {posts.map(post_view => (
           <div>
             <PostListing
@@ -268,7 +268,7 @@ const postListing = (posts: PostView[], siteRes: GetSiteResponse) => {
             />
           </div>
         ))}
-        <hr class="border m-2" />
+        <hr class="border my-3" />
       </>
     )
   );
@@ -278,10 +278,10 @@ const commentListing = (comments: CommentView[], siteRes: GetSiteResponse) => {
   return (
     comments.length > 0 && (
       <>
-        <h3>
+        <h5 className="search-results-heading d-flex align-items-center gap-2 mb-2">
           {I18NextService.i18n.t("comments")}
-          <span className="badge bg-secondary ms-2">{comments.length}</span>
-        </h3>
+          <span className="badge bg-secondary search-results-badge">{comments.length}</span>
+        </h5>
         {comments.map(c => (
           <div>
             <CommentNodes
@@ -323,7 +323,7 @@ const commentListing = (comments: CommentView[], siteRes: GetSiteResponse) => {
             />
           </div>
         ))}
-        <hr class="border m-2" />
+        <hr class="border my-3" />
       </>
     )
   );
@@ -663,9 +663,8 @@ export class Search extends Component<SearchRouteProps, SearchState> {
             this.context.router.route.location.search
           }
         />
-        <h1 className="h4 mb-4">{I18NextService.i18n.t("search")}</h1>
-        {this.selects}
         {this.searchForm}
+        {this.selects}
         {this.displayResults(type)}
         {this.resultsCount === 0 &&
           this.state.searchRes.state === "success" && (
@@ -704,16 +703,17 @@ export class Search extends Component<SearchRouteProps, SearchState> {
   get searchForm() {
     return (
       <form
-        className="row gx-2 gy-3"
+        className="search-page-form mb-3"
         onSubmit={linkEvent(this, this.handleSearchSubmit)}
       >
-        <div className="col-auto flex-grow-1 flex-sm-grow-0">
+        <div className="search-page-input-group d-flex align-items-center rounded-3 px-3 py-2">
+          <Icon icon="search" classes="search-page-icon me-2 flex-shrink-0" />
           {/* key is necessary for defaultValue to update when props.q changes,
               e.g. back button. */}
           <input
             key={this.context.router.history.location.key}
             type="text"
-            className="form-control me-2 mb-2 col-sm-8"
+            className="search-page-input flex-grow-1 border-0 bg-transparent"
             defaultValue={this.props.q ?? ""}
             placeholder={`${I18NextService.i18n.t("search")}...`}
             aria-label={I18NextService.i18n.t("search")}
@@ -721,27 +721,13 @@ export class Search extends Component<SearchRouteProps, SearchState> {
             minLength={1}
             ref={this.searchInput}
           />
-        </div>
-        <div className="col-auto">
-          <button type="submit" className="btn btn-secondary mb-2">
+          <button type="submit" className="btn btn-primary btn-sm ms-2 flex-shrink-0">
             {this.state.searchRes.state === "loading" ? (
               <Spinner />
             ) : (
               <span>{I18NextService.i18n.t("search")}</span>
             )}
           </button>
-        </div>
-        <div className="col-auto form-check ms-2 mt-0 h-min d-flex align-items-center">
-          <input
-            type="checkbox"
-            className="form-check-input"
-            onChange={linkEvent(this, this.handleTitleOnlyChange)}
-            checked={this.props.titleOnly}
-            id="title_only"
-          />
-          <label for="title_only" className="form-check-label">
-            {I18NextService.i18n.t("post_title_only")}
-          </label>
         </div>
       </form>
     );
@@ -757,18 +743,19 @@ export class Search extends Component<SearchRouteProps, SearchState> {
     } = this.state;
 
     return (
-      <>
-        <div className="row row-cols-auto g-2 g-sm-3 mb-2 mb-sm-3">
-          <div className="col">
+      <div className="search-filters mb-4">
+        {/* Row 1: Type, Listing, Sort, Title Only */}
+        <div className="row row-cols-auto g-2 align-items-end mb-3">
+          <div className="col d-flex flex-column">
+            <label className="form-label small text-muted mb-1">
+              {I18NextService.i18n.t("type")}
+            </label>
             <select
               value={type}
               onChange={linkEvent(this, this.handleTypeChange)}
-              className="form-select d-inline-block w-auto"
+              className="form-select form-select-sm"
               aria-label={I18NextService.i18n.t("type")}
             >
-              <option disabled aria-hidden="true">
-                {I18NextService.i18n.t("type")}
-              </option>
               {searchTypes.map(option => (
                 <option value={option} key={option}>
                   {I18NextService.i18n.t(
@@ -778,7 +765,10 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               ))}
             </select>
           </div>
-          <div className="col">
+          <div className="col d-flex flex-column">
+            <span className="form-label small text-muted mb-1">
+              {I18NextService.i18n.t("listing_type")}
+            </span>
             <ListingTypeSelect
               type_={listingType}
               showLocal={showLocal(this.isoData)}
@@ -786,7 +776,18 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               onChange={this.handleListingTypeChange}
             />
           </div>
-          <div className="col">
+          <div className="col d-flex flex-column">
+            <span className="form-label small text-muted mb-1 d-inline-flex align-items-center gap-1">
+              {I18NextService.i18n.t("sort_type")}
+              <a
+                href="https://join-lemmy.org/docs/en/users/03-votes-and-ranking.html"
+                rel="noopener noreferrer"
+                title={I18NextService.i18n.t("sorting_help")}
+                className="sort-type-help-icon"
+              >
+                <Icon icon="help-circle" classes="icon-inline small" />
+              </a>
+            </span>
             <SortSelect
               sort={sort}
               onChange={this.handleSortChange}
@@ -794,8 +795,23 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               hideMostComments
             />
           </div>
+          <div className="col d-flex flex-column">
+            <label className="form-label small text-muted mb-1" for="title_only">
+              {I18NextService.i18n.t("post_title_only")}
+            </label>
+            <div>
+              <input
+                type="checkbox"
+                className="form-check-input"
+                onChange={linkEvent(this, this.handleTitleOnlyChange)}
+                checked={this.props.titleOnly}
+                id="title_only"
+              />
+            </div>
+          </div>
         </div>
-        <div className="row gy-2 gx-4 mb-3">
+        {/* Row 2: Community + Creator filters */}
+        <div className="row gy-2 gx-3">
           <Filter
             filterType="community"
             onChange={this.handleCommunityFilterChange}
@@ -813,7 +829,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
             loading={searchCreatorLoading}
           />
         </div>
-      </>
+      </div>
     );
   }
 

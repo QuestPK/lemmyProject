@@ -34,13 +34,13 @@ export class SortSelect extends Component<SortSelectProps, SortSelectState> {
 
   render() {
     return (
-      <>
+      <div className="d-flex align-items-center gap-1">
         <select
           id={this.id}
           name={this.id}
           value={this.state.sort}
           onChange={linkEvent(this, this.handleSortChange)}
-          className="sort-select form-select d-inline-block w-auto me-2"
+          className="sort-select form-select d-inline-block w-auto"
           aria-label={I18NextService.i18n.t("sort_type")}
         >
           <option disabled aria-hidden="true">
@@ -98,14 +98,14 @@ export class SortSelect extends Component<SortSelectProps, SortSelectState> {
           <option value={"TopAll"}>{I18NextService.i18n.t("top_all")}</option>
         </select>
         <a
-          className="sort-select-icon text-muted"
+          className="sort-select-icon text-muted flex-shrink-0"
           href={sortingHelpUrl}
           rel={relTags}
           title={I18NextService.i18n.t("sorting_help")}
         >
           <Icon icon="help-circle" classes="icon-inline" />
         </a>
-      </>
+      </div>
     );
   }
 

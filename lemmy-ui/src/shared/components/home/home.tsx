@@ -54,7 +54,6 @@ import {
   GetSiteResponse,
   HidePost,
   LemmyHttp,
-  ListCommunities,
   ListCommunitiesResponse,
   ListingType,
   LockPost,
@@ -100,6 +99,7 @@ import { CommunityLink } from "../community/community-link";
 import { PostListings } from "../post/post-listings";
 import { SiteSidebar } from "./site-sidebar";
 import { HomeSidePanels } from "./home-side-panels";
+import { HomeLeftSidebar } from "./home-left-sidebar";
 import { PaginatorCursor } from "../common/paginator-cursor";
 import { getHttpBaseInternal } from "../../utils/env";
 import {
@@ -414,8 +414,16 @@ export class Home extends Component<HomeRouteProps, HomeState> {
           path={this.context.router.route.match.url}
         />
         {site_setup && (
-          <div className="row">
-            <div className="col-12 col-md-8 col-lg-9">
+          <div className="row g-0 home-layout">
+            {/* Left sidebar - desktop only */}
+            <aside className="d-none d-lg-block col-lg-2 home-left-sidebar-col">
+              <HomeLeftSidebar
+                siteRes={this.state.siteRes}
+                currentLocation={this.context.router.history.location.pathname}
+              />
+            </aside>
+            {/* Main content */}
+            <div className="col-12 col-lg-7 col-xl-7 home-main-col px-lg-3">
               <DonationDialog site={this.state.siteRes} />
               {tagline && (
                 <div
@@ -428,7 +436,8 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               <div className="d-block d-md-none">{this.mobileView}</div>
               {this.posts}
             </div>
-            <aside className="d-none d-md-block col-md-4 col-lg-3">
+            {/* Right sidebar - medium+ */}
+            <aside className="d-none d-md-block col-md-4 col-lg-3 home-right-sidebar-col">
               {this.mySidebar}
             </aside>
           </div>
@@ -644,6 +653,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
             <PostListings
               posts={posts}
               showCommunity
+              showBodyPreview
               removeDuplicates
               enableDownvotes={enableDownvotes(siteRes)}
               voteDisplayMode={voteDisplayMode(siteRes)}

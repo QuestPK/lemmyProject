@@ -29,6 +29,7 @@ interface NavbarState {
   unreadReportCount: number;
   unreadApplicationCount: number;
   themeMode: ThemeMode;
+  navSearchQuery: string;
 }
 
 function handleCollapseClick(i: Navbar) {
@@ -61,6 +62,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
     themeMode: isBrowser()
       ? (localStorage.getItem("theme-mode") as ThemeMode) ?? "light"
       : "light",
+    navSearchQuery: "",
   };
 
   constructor(props: any, context: any) {
@@ -68,6 +70,8 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
 
     this.handleOutsideMenuClick = this.handleOutsideMenuClick.bind(this);
     this.handleThemeToggle = this.handleThemeToggle.bind(this);
+    this.handleNavSearchInput = this.handleNavSearchInput.bind(this);
+    this.handleNavSearchSubmit = this.handleNavSearchSubmit.bind(this);
   }
 
   async componentWillMount() {
@@ -121,6 +125,28 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
             )}
             {siteView?.site.name}
           </NavLink>
+          {/* Centered search bar - desktop only, hidden on search page */}
+          {this.currentLocation !== "/search" && (
+            <div className="d-none d-md-flex flex-grow-1 justify-content-center px-3">
+              <form
+                className="navbar-search-form d-flex align-items-center w-100"
+                style={{ "max-width": "480px" }}
+                onSubmit={this.handleNavSearchSubmit}
+              >
+                <div className="navbar-search-bar d-flex align-items-center w-100 rounded-pill px-3 py-1">
+                  <Icon icon="search" classes="me-2 small text-muted flex-shrink-0" />
+                  <input
+                    type="text"
+                    className="navbar-search-input border-0 bg-transparent flex-grow-1 small"
+                    placeholder={`${I18NextService.i18n.t("search")}...`}
+                    value={this.state.navSearchQuery}
+                    onInput={this.handleNavSearchInput}
+                    aria-label={I18NextService.i18n.t("search")}
+                  />
+                </div>
+              </form>
+            </div>
+          )}
           {person && (
             <ul className="navbar-nav d-flex flex-row ms-auto d-md-none">
               <li id="navMessages" className="nav-item nav-item-icon">
@@ -207,7 +233,19 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
             ref={this.mobileMenuRef}
           >
             <ul id="navbarLinks" className="me-auto navbar-nav">
-              <li className="nav-item">
+              {/* Mobile-only: search, communities, create post, create community */}
+              <li className="nav-item d-md-none">
+                <NavLink
+                  to="/search"
+                  className="nav-link"
+                  activeClassName="active"
+                  title={I18NextService.i18n.t("search")}
+                  onMouseUp={linkEvent(this, handleCollapseClick)}
+                >
+                  {I18NextService.i18n.t("search")}
+                </NavLink>
+              </li>
+              <li className="nav-item d-md-none">
                 <NavLink
                   to="/communities"
                   className="nav-link"
@@ -218,8 +256,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                   {I18NextService.i18n.t("communities")}
                 </NavLink>
               </li>
-              <li className="nav-item">
-                {/* TODO make sure this works: https://github.com/infernojs/inferno/issues/1608 */}
+              <li className="nav-item d-md-none">
                 <NavLink
                   to={{
                     pathname: "/create_post",
@@ -237,7 +274,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                 </NavLink>
               </li>
               {this.props.siteRes && canCreateCommunity(this.props.siteRes) && (
-                <li className="nav-item">
+                <li className="nav-item d-md-none">
                   <NavLink
                     to="/create_community"
                     className="nav-link"
@@ -249,16 +286,14 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                   </NavLink>
                 </li>
               )}
-              <li className="nav-item">
+              <li className="nav-item d-md-none">
                 <a
-                  className="nav-link d-inline-flex align-items-center d-md-inline-block"
+                  className="nav-link d-inline-flex align-items-center"
                   title={I18NextService.i18n.t("support_lemmy")}
                   href={donateLemmyUrl}
                 >
-                  <Icon icon="heart" classes="small" />
-                  <span className="d-inline ms-1 d-md-none ms-md-0">
-                    {I18NextService.i18n.t("support_lemmy")}
-                  </span>
+                  <Icon icon="heart" classes="small me-1" />
+                  {I18NextService.i18n.t("support_lemmy")}
                 </a>
               </li>
             </ul>
@@ -488,6 +523,19 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
         </nav>
       </div>
     );
+  }
+
+  handleNavSearchInput(event: any) {
+    this.setState({ navSearchQuery: event.target.value });
+  }
+
+  handleNavSearchSubmit(event: any) {
+    event.preventDefault();
+    const q = this.state.navSearchQuery.trim();
+    if (q) {
+      this.setState({ navSearchQuery: "" });
+      this.context.router.history.push(`/search?q=${encodeURIComponent(q)}`);
+    }
   }
 
   handleThemeToggle() {
