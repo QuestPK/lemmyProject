@@ -1,7 +1,7 @@
 import { getStaticDir } from "@utils/env";
 
-export const favIconUrl = `${getStaticDir()}/assets/icons/favicon.svg`;
-export const favIconPngUrl = `${getStaticDir()}/assets/icons/user-icon.svg`;
+export const favIconUrl = `${getStaticDir()}/assets/icons/favicon.png`;
+export const favIconPngUrl = `${getStaticDir()}/assets/icons/favicon.png`;
 
 export const repoUrl = "https://github.com/LemmyNet";
 export const joinLemmyUrl = "https://join-lemmy.org";

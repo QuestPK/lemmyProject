@@ -6,20 +6,23 @@ import {
   ListCommunitiesResponse,
   SortType,
   ListingType,
+  GetPostsResponse,
 } from "lemmy-js-client";
-import { communityLimit } from "../../config";
+import { communityLimit, fetchLimit } from "../../config";
 import { I18NextService } from "../../services";
 import { HttpService, RequestState } from "../../services/HttpService";
 import { Paginator } from "../common/paginator";
 import { Icon } from "../common/icon";
 import { SortSelect } from "../common/sort-select";
 import { ListingTypeSelect } from "../common/listing-type-select";
+import { PictrsImage } from "../common/pictrs-image";
 
 interface HomeCommunityViewState {
   listCommunitiesResponse: RequestState<ListCommunitiesResponse>;
   sort: SortType;
   listingType: ListingType;
   page: number;
+  communityPosts: Map<number, RequestState<GetPostsResponse>>;
 }
 
 interface HomeCommunityViewProps {
@@ -35,6 +38,7 @@ export class HomeCommunityView extends Component<
     sort: "TopMonth",
     listingType: "Local",
     page: 1,
+    communityPosts: new Map(),
   };
 
   async componentDidMount() {
@@ -50,6 +54,38 @@ export class HomeCommunityView extends Component<
       page,
     });
     this.setState({ listCommunitiesResponse: res });
+
+    // Fetch posts for each community
+    if (res.state === "success") {
+      res.data.communities.forEach(cv => {
+        this.fetchCommunityPosts(cv.community.name);
+      });
+    }
+  }
+
+  async fetchCommunityPosts(communityName: string) {
+    const res = await HttpService.client.getPosts({
+      community_name: communityName,
+      sort: "New",
+      limit: 3,
+      type_: "All",
+    });
+
+    // Find community id from the community list
+    if (
+      this.state.listCommunitiesResponse.state === "success"
+    ) {
+      const community = this.state.listCommunitiesResponse.data.communities.find(
+        cv => cv.community.name === communityName
+      );
+      if (community) {
+        this.setState(s => {
+          const newPosts = new Map(s.communityPosts);
+          newPosts.set(community.community.id, res);
+          return { communityPosts: newPosts };
+        });
+      }
+    }
   }
 
   handleSortChange = (sort: SortType) => {
@@ -125,20 +161,38 @@ export class HomeCommunityView extends Component<
     const { community, counts } = communityView;
     const local = community.local === null ? true : community.local;
     const serverPart = !local ? `@${community.actor_id.split("/")[2]} ` : "";
+    const posts = this.state.communityPosts.get(community.id);
 
     return (
       <Link
         to={`/c/${community.name}`}
-        className="community-card card h-100 text-decoration-none text-body transition-all"
-        style="cursor: pointer;"
+        className="community-card card h-100 text-decoration-none text-body transition-all d-flex flex-column"
+        style="cursor: pointer; overflow: hidden;"
       >
-        <div className="card-body d-flex flex-column">
-          <div className="d-flex align-items-start mb-2">
-            <div className="flex-grow-1">
+        {/* Banner */}
+        {community.banner && (
+          <div style="height: 120px; overflow: hidden; background-color: var(--bs-secondary-bg);">
+            <PictrsImage src={community.banner} alt="" style="height: 100%; width: 100%; object-fit: cover;" />
+          </div>
+        )}
+
+        <div className="card-body d-flex flex-column flex-grow-1">
+          {/* Header with icon, title, and NSFW badge */}
+          <div className="d-flex align-items-start mb-3 gap-2">
+            {community.icon && (
+              <div style="flex-shrink: 0;">
+                <PictrsImage
+                  src={community.icon}
+                  alt=""
+                  style="width: 48px; height: 48px; border-radius: 4px; object-fit: cover;"
+                />
+              </div>
+            )}
+            <div className="flex-grow-1 min-width-0">
               <h6 className="card-title mb-1 fw-semibold text-truncate">
                 {community.title || community.name}
               </h6>
-              <small className="text-muted">
+              <small className="text-muted d-block text-truncate">
                 {serverPart}c/{community.name}
               </small>
             </div>
@@ -147,12 +201,43 @@ export class HomeCommunityView extends Component<
             )}
           </div>
 
-          <div className="d-flex gap-2 mb-2 flex-wrap small text-muted">
+          {/* Description */}
+          {community.description && (
+            <p className="small text-muted mb-3" style="line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+              {community.description}
+            </p>
+          )}
+
+          {/* Stats */}
+          <div className="d-flex gap-3 mb-3 flex-wrap small text-muted border-top pt-2">
             <span>👥 {numToSI(counts.subscribers)}</span>
-            <span>📊 {numToSI(counts.users_active_month)}/mo</span>
+            <span>📊 {numToSI(counts.users_active_month)}</span>
+            <span>📝 {numToSI(counts.posts)}</span>
+            <span>💬 {numToSI(counts.comments)}</span>
           </div>
 
-          <div className="community-card-hover-arrow">
+          {/* Recent Posts */}
+          {posts?.state === "success" && posts.data.posts.length > 0 && (
+            <div className="mt-auto">
+              <div className="small fw-semibold mb-2" style="color: var(--bs-secondary);">
+                {I18NextService.i18n.t("top_posts")}
+              </div>
+              <div className="d-flex flex-column gap-2">
+                {posts.data.posts.slice(0, 3).map(post => (
+                  <div
+                    key={post.post.id}
+                    className="small text-truncate py-1"
+                    style="border-left: 2px solid var(--bs-secondary); padding-left: 8px; color: var(--bs-secondary); line-height: 1.2;"
+                  >
+                    {post.post.name}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Hover arrow */}
+          <div className="community-card-hover-arrow mt-auto pt-2">
             <Icon icon="chevron-right" classes="text-muted" />
           </div>
         </div>

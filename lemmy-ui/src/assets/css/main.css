@@ -817,6 +817,15 @@ br.big {
   transform: translateY(-50%) translateX(0);
 }
 
+/* Enhanced community card banner and content */
+.community-card img {
+  display: block;
+}
+
+.community-card .min-width-0 {
+  min-width: 0;
+}
+
 .transition-all {
   transition: all 0.2s ease;
 }
