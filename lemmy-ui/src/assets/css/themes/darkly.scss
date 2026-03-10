@@ -5,11 +5,11 @@
 // for links and text-emphasis, washing out the orange brand color.
 // These overrides run after bootstrap and restore the full orange identity.
 [data-bs-theme=dark] {
-  --bs-primary: #{$reddit-orange};
-  --bs-primary-rgb: 255, 69, 0;
-  --bs-link-color: #{$reddit-orange};
-  --bs-link-hover-color: #{lighten($reddit-orange, 10%)};
-  --bs-link-color-rgb: 255, 69, 0;
-  --bs-primary-text-emphasis: #{$reddit-orange};
-  --bs-focus-ring-color: rgba(255, 69, 0, 0.25);
+  --bs-primary: #{$muted-orange};
+  --bs-primary-rgb: 212, 84, 26;
+  --bs-link-color: #{$muted-orange};
+  --bs-link-hover-color: #{lighten($muted-orange, 10%)};
+  --bs-link-color-rgb: 212, 84, 26;
+  --bs-primary-text-emphasis: #{$muted-orange};
+  --bs-focus-ring-color: rgba(212, 84, 26, 0.25);
 }
