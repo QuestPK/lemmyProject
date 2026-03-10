@@ -9,7 +9,7 @@ let icons: Icon[] | null = null;
 function mapIcon(src: string, size: number): Icon {
   return {
     sizes: `${size}x${size}`,
-    type: "image/png",
+    type: "image/svg+xml",
     src,
     purpose: "any maskable",
   };
@@ -17,7 +17,7 @@ function mapIcon(src: string, size: number): Icon {
 
 function generateDefaultIcons() {
   return iconSizes.map(size =>
-    mapIcon(`${getStaticDir()}/assets/icons/icon-${size}x${size}.png`, size),
+    mapIcon(`${getStaticDir()}/assets/icons/user-icon.svg`, size),
   );
 }
 

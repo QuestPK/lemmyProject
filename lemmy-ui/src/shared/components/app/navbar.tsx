@@ -127,10 +127,10 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
           </NavLink>
           {/* Centered search bar - desktop only, hidden on search page */}
           {this.currentLocation !== "/search" && (
-            <div className="d-none d-md-flex flex-grow-1 justify-content-center px-3">
+            <div className="d-none d-md-block navbar-search-center-wrapper">
               <form
-                className="navbar-search-form d-flex align-items-center w-100"
-                style={{ "max-width": "480px" }}
+                className="navbar-search-form d-flex align-items-center"
+                style={{ "width": "480px" }}
                 onSubmit={this.handleNavSearchSubmit}
               >
                 <div className="navbar-search-bar d-flex align-items-center w-100 rounded-pill px-3 py-1">

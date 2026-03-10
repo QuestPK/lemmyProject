@@ -7,7 +7,6 @@ import {
   ListCommunitiesResponse,
   PostView,
 } from "lemmy-js-client";
-import { I18NextService } from "../../services";
 import { RequestState } from "../../services/HttpService";
 import { CommunityLink } from "../community/community-link";
 import { PersonListing } from "../person/person-listing";
@@ -57,10 +56,10 @@ export class HomeSidePanels extends Component<HomeSidePanelsProps, Record<string
         <div className="card-header py-2">
           <div className="d-flex align-items-center justify-content-between">
             <h6 className="mb-0 fw-bold text-uppercase small">
-              {I18NextService.i18n.t("top_communities")}
+              Top Communities
             </h6>
             <Link to="/communities" className="small text-muted text-decoration-none ms-3 flex-shrink-0">
-              {I18NextService.i18n.t("explore_communities")} →
+              Explore →
             </Link>
           </div>
         </div>
@@ -81,7 +80,7 @@ export class HomeSidePanels extends Component<HomeSidePanelsProps, Record<string
                 </div>
                 <div className="small text-muted">
                   {numToSI(cv.counts.subscribers)}{" "}
-                  {I18NextService.i18n.t("subscribers")}
+                  subscribers
                   {" · "}
                   {numToSI(cv.counts.users_active_month)} active/mo
                 </div>
@@ -104,7 +103,7 @@ export class HomeSidePanels extends Component<HomeSidePanelsProps, Record<string
       <section className="card border-secondary mb-3 home-side-panel">
         <div className="card-header py-2">
           <h6 className="mb-0 fw-bold text-uppercase small">
-            {I18NextService.i18n.t("top_posts")}
+            Top Posts
           </h6>
         </div>
         <div className="card-body p-0">
@@ -154,7 +153,7 @@ export class HomeSidePanels extends Component<HomeSidePanelsProps, Record<string
       <section className="card border-secondary mb-3 home-side-panel">
         <div className="card-header py-2">
           <h6 className="mb-0 fw-bold text-uppercase small">
-            {I18NextService.i18n.t("top_contributors")}
+            Top Contributors
           </h6>
         </div>
         <div className="card-body p-0">

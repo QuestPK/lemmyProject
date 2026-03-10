@@ -74,7 +74,7 @@ export class PersonListing extends Component<PersonListingProps, any> {
           !this.props.person.banned &&
           showAvatars() && (
             <PictrsImage
-              src={avatar ?? `${getStaticDir()}/assets/icons/icon-96x96.png`}
+              src={avatar ?? `${getStaticDir()}/assets/icons/user-icon.svg`}
               icon
             />
           )}
