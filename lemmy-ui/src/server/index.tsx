@@ -13,6 +13,7 @@ import ThemeHandler from "./handlers/theme-handler";
 import ThemesListHandler from "./handlers/themes-list-handler";
 import { setCacheControl, setDefaultCsp } from "./middleware";
 import CodeThemeHandler from "./handlers/code-theme-handler";
+import uploadProofHandler from "./handlers/upload-proof-handler";
 import { verifyDynamicImports } from "../shared/dynamic-imports";
 import cookieParser from "cookie-parser";
 
@@ -61,6 +62,14 @@ server.get("/manifest.webmanifest", ManifestHandler);
 server.get("/css/themes/:name", ThemeHandler);
 server.get("/css/code-themes/:name", CodeThemeHandler);
 server.get("/css/themelist", ThemesListHandler);
+// Unauthenticated proof-upload proxy for the signup page.
+// express.raw() reads the multipart body as a Buffer so we can forward it to pictrs.
+server.post(
+  "/upload-proof",
+  express.raw({ type: "multipart/form-data", limit: "20mb" }),
+  uploadProofHandler,
+);
+
 server.get("/*", CatchAllHandler);
 
 const listener = server.listen(Number(port), hostname, () => {

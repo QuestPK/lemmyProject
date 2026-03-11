@@ -52,10 +52,42 @@ export class RegistrationApplication extends Component<
     }
   }
 
+  parseAsiasta(answer: string): {
+    registrationId: string | null;
+    proofUrl: string | null;
+    freeText: string | null;
+  } {
+    // Parse the structured answer composed by signup.tsx
+    // Format:
+    //   **AsiaSTA Registration ID:** <id>
+    //   **Proof:** ![proof](<url>)
+    //
+    //   <optional free text>
+    const idMatch = answer.match(/\*\*AsiaSTA Registration ID:\*\*\s*(.+)/);
+    const proofMatch = answer.match(/\*\*Proof:\*\*\s*!\[proof\]\(([^)]+)\)/);
+    // Free text starts after the structured block (two newlines after proof line, or after ID line)
+    const freeTextMatch = answer.match(
+      /(?:\*\*Proof:\*\*[^\n]*|(?:\*\*AsiaSTA Registration ID:\*\*[^\n]*))\n\n([\s\S]+)/,
+    );
+    return {
+      registrationId: idMatch ? idMatch[1].trim() : null,
+      proofUrl: proofMatch ? proofMatch[1].trim() : null,
+      freeText: freeTextMatch ? freeTextMatch[1].trim() : null,
+    };
+  }
+
   render() {
     const a = this.props.application;
     const ra = this.props.application.registration_application;
     const accepted = a.creator_local_user.accepted_application;
+
+    console.log("[RegistrationApplication] ra.answer raw:", JSON.stringify(ra.answer));
+    const asiasta = ra.answer ? this.parseAsiasta(ra.answer) : null;
+    console.log("[RegistrationApplication] parsed asiasta:", JSON.stringify(asiasta));
+    const isAsiasta = asiasta && asiasta.registrationId !== null;
+    const isImageUrl = (url: string) =>
+      /\.(jpe?g|png|gif|webp|bmp|svg)(\?.*)?$/i.test(url) ||
+      /\/pictrs\/image\//i.test(url);
 
     return (
       <div className="registration-application">
@@ -75,15 +107,70 @@ export class RegistrationApplication extends Component<
             <MomentTime showAgo published={ra.published} />
           </div>
         </div>
-        <div className="mb-2">
-          <small className="text-muted">{I18NextService.i18n.t("answer")}</small>
-          <div
-            className="md-div"
-            dangerouslySetInnerHTML={mdToHtml(ra.answer, () =>
-              this.forceUpdate(),
+
+        {isAsiasta ? (
+          <>
+            <div className="mb-2">
+              <small className="text-muted">AsiaSTA Registration ID</small>
+              <div>
+                <strong>{asiasta.registrationId}</strong>
+              </div>
+            </div>
+            {asiasta.proofUrl && (
+              <div className="mb-2">
+                <small className="text-muted">Registration Proof</small>
+                <div>
+                  {isImageUrl(asiasta.proofUrl) ? (
+                    <a
+                      href={asiasta.proofUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <img
+                        src={asiasta.proofUrl}
+                        alt="Registration proof"
+                        style="max-width: 100%; max-height: 40vh; border-radius: 4px;"
+                      />
+                    </a>
+                  ) : (
+                    <a
+                      href={asiasta.proofUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View proof document
+                    </a>
+                  )}
+                </div>
+              </div>
             )}
-          />
-        </div>
+            {asiasta.freeText && (
+              <div className="mb-2">
+                <small className="text-muted">
+                  {I18NextService.i18n.t("answer")}
+                </small>
+                <div
+                  className="md-div"
+                  dangerouslySetInnerHTML={mdToHtml(asiasta.freeText, () =>
+                    this.forceUpdate(),
+                  )}
+                />
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="mb-2">
+            <small className="text-muted">
+              {I18NextService.i18n.t("answer")}
+            </small>
+            <div
+              className="md-div"
+              dangerouslySetInnerHTML={mdToHtml(ra.answer, () =>
+                this.forceUpdate(),
+              )}
+            />
+          </div>
+        )}
         {a.creator_local_user.email && (
           <div className="mb-2">
             <small className="text-muted">

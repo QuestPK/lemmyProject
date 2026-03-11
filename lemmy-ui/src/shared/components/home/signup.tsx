@@ -40,8 +40,11 @@ interface State {
     captcha_answer?: string;
     honeypot?: string;
     answer?: string;
+    registration_id?: string;
+    registration_proof_url?: string;
   };
   captchaPlaying: boolean;
+  proofUploading: boolean;
   siteRes: GetSiteResponse;
 }
 
@@ -60,6 +63,7 @@ export class Signup extends Component<
       show_nsfw: !!this.isoData.site_res.site_view.site.content_warning,
     },
     captchaPlaying: false,
+    proofUploading: false,
     siteRes: this.isoData.site_res,
   };
 
@@ -74,6 +78,8 @@ export class Signup extends Component<
     super(props, context);
 
     this.handleAnswerChange = this.handleAnswerChange.bind(this);
+    this.handleRegistrationProofChange =
+      this.handleRegistrationProofChange.bind(this);
   }
 
   async componentWillMount() {
@@ -150,6 +156,13 @@ export class Signup extends Component<
         )}
 
         <div className="mb-3 row">
+
+            <div className="mt-2 alert alert-warning" role="alert">
+                  <Icon icon="alert-triangle" classes="icon-inline me-2" />
+                  {I18NextService.i18n.t("fill_out_application")}
+                </div>
+
+
           <label
             className="col-sm-2 col-form-label"
             htmlFor="register-username"
@@ -226,12 +239,68 @@ export class Signup extends Component<
 
         {siteView.local_site.registration_mode === "RequireApplication" && (
           <>
+            {/* 
+            Moved to top instead 
             <div className="mb-3 row">
               <div className="offset-sm-2 col-sm-10">
                 <div className="mt-2 alert alert-warning" role="alert">
                   <Icon icon="alert-triangle" classes="icon-inline me-2" />
                   {I18NextService.i18n.t("fill_out_application")}
                 </div>
+              </div>
+            </div> */}
+
+            <div className="mb-3 row">
+              <label
+                className="col-sm-2 col-form-label"
+                htmlFor="registration-id"
+              >
+                AsiaSTA Registration ID
+              </label>
+              <div className="col-sm-10">
+                <input
+                  type="text"
+                  id="registration-id"
+                  className="form-control"
+                  value={this.state.form.registration_id}
+                  onInput={linkEvent(this, this.handleRegistrationIdChange)}
+                  required
+                  placeholder="e.g. ASTA-12345"
+                />
+              </div>
+            </div>
+
+            <div className="mb-3 row">
+              <label
+                className="col-sm-2 col-form-label"
+                htmlFor="registration-proof"
+              >
+                Registration Proof (image or PDF)
+              </label>
+              <div className="col-sm-10">
+                <input
+                  type="file"
+                  id="registration-proof"
+                  className="form-control"
+                  accept="image/*,application/pdf"
+                  onChange={linkEvent(this, this.handleRegistrationProofChange)}
+                  required
+                />
+                {this.state.proofUploading && (
+                  <div className="mt-1 text-muted small">
+                    <Spinner /> Uploading…
+                  </div>
+                )}
+                {this.state.form.registration_proof_url && (
+                  <div className="mt-1 text-success small">
+                    <Icon icon="check" classes="icon-inline me-1" />
+                    Proof uploaded successfully.
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="mb-3 row">
+              <div className="offset-sm-2 col-sm-10">
                 {siteView.local_site.application_question && (
                   <div
                     className="md-div"
@@ -241,15 +310,15 @@ export class Signup extends Component<
                     )}
                   />
                 )}
-              </div>
-            </div>
+              </div></div>
 
             <div className="mb-3 row">
               <label
                 className="col-sm-2 col-form-label"
                 htmlFor="application_answer"
               >
-                {I18NextService.i18n.t("answer")}
+                {I18NextService.i18n.t("answer")}{" "}
+                <span className="text-muted small">(optional)</span>
               </label>
               <div className="col-sm-10">
                 <MarkdownTextArea
@@ -389,9 +458,26 @@ export class Signup extends Component<
       password,
       password_verify,
       username,
+      registration_id,
+      registration_proof_url,
     } = i.state.form;
     if (username && password && password_verify) {
       i.setState({ registerRes: LOADING_REQUEST });
+
+      // Compose the answer field with structured registration data followed
+      // by the optional free-text answer the user may have provided.
+      let composedAnswer: string | undefined;
+      if (registration_id || registration_proof_url) {
+        const proofMarkdown = registration_proof_url
+          ? `**Proof:** ![proof](${registration_proof_url})\n`
+          : "";
+        composedAnswer =
+          `**AsiaSTA Registration ID:** ${registration_id ?? ""}\n` +
+          proofMarkdown +
+          (answer ? `\n${answer}` : "");
+      } else {
+        composedAnswer = answer;
+      }
 
       const registerRes = await HttpService.client.register({
         username,
@@ -402,7 +488,7 @@ export class Signup extends Component<
         captcha_uuid,
         captcha_answer,
         honeypot,
-        answer,
+        answer: composedAnswer,
       });
       switch (registerRes.state) {
         case "failed": {
@@ -477,6 +563,53 @@ export class Signup extends Component<
 
   handleAnswerChange(val: string) {
     this.setState(s => ((s.form.answer = val), s));
+  }
+
+  handleRegistrationIdChange(i: Signup, event: any) {
+    i.state.form.registration_id = event.target.value;
+    i.setState(i.state);
+  }
+
+  async handleRegistrationProofChange(i: Signup, event: any) {
+    const file: File | undefined = event.target.files?.[0];
+    if (!file) return;
+
+    i.setState({ proofUploading: true });
+
+    try {
+      const formData = new FormData();
+      formData.append("images[]", file);
+
+      const res = await fetch("/upload-proof", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (res.status === 413) {
+        toast(I18NextService.i18n.t("upload_too_large"), "danger");
+        i.setState({ proofUploading: false });
+        return;
+      }
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: res.statusText }));
+        toast(err.error ?? "Upload failed", "danger");
+        i.setState({ proofUploading: false });
+        return;
+      }
+
+      const json: { url?: string; error?: string } = await res.json();
+      if (json.url) {
+        i.state.form.registration_proof_url = json.url;
+        i.setState({ proofUploading: false });
+      } else {
+        toast(json.error ?? "Upload failed", "danger");
+        i.setState({ proofUploading: false });
+      }
+    } catch (err: any) {
+      toast(err?.message ?? "Upload failed", "danger");
+      i.setState({ proofUploading: false });
+    }
   }
 
   handleHoneyPotChange(i: Signup, event: any) {
