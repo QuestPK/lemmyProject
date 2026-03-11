@@ -89,103 +89,109 @@ export class RegistrationApplication extends Component<
       /\.(jpe?g|png|gif|webp|bmp|svg)(\?.*)?$/i.test(url) ||
       /\/pictrs\/image\//i.test(url);
 
+    const statusBadge = accepted ? (
+      <span className="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+        ✓ Approved
+      </span>
+    ) : ra.admin_id ? (
+      <span className="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+        ✕ {I18NextService.i18n.t("denied")}
+      </span>
+    ) : (
+      <span className="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1">
+        ⏳ Pending
+      </span>
+    );
+
     return (
       <div className="registration-application">
-        <div className="mb-2">
-          <small className="text-muted">
-            {I18NextService.i18n.t("applicant")}
-          </small>
-          <div>
+        {/* Header row: applicant + status badge */}
+        <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
+          <div className="d-flex align-items-center gap-2">
             <PersonListing person={a.creator} />
+            <span className="text-muted small">·</span>
+            <span className="text-muted small">
+              <MomentTime showAgo published={ra.published} />
+            </span>
           </div>
-        </div>
-        <div className="mb-2">
-          <small className="text-muted">
-            {I18NextService.i18n.t("created")}
-          </small>
-          <div>
-            <MomentTime showAgo published={ra.published} />
-          </div>
+          <div className="flex-shrink-0">{statusBadge}</div>
         </div>
 
+        <hr className="my-2 opacity-10" />
+
+        {/* Application content */}
         {isAsiasta ? (
-          <>
-            <div className="mb-2">
-              <small className="text-muted">AsiaSTA Registration ID</small>
-              <div>
-                <strong>{asiasta.registrationId}</strong>
-              </div>
+          <div className="d-flex flex-column gap-2">
+            <div className="d-flex align-items-baseline gap-2">
+              <span className="text-muted small">Registration ID</span>
+              <span className="fw-semibold small">{asiasta.registrationId}</span>
             </div>
+
             {asiasta.proofUrl && (
-              <div className="mb-2">
-                <small className="text-muted">Registration Proof</small>
-                <div>
-                  {isImageUrl(asiasta.proofUrl) ? (
-                    <a
-                      href={asiasta.proofUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <img
-                        src={asiasta.proofUrl}
-                        alt="Registration proof"
-                        style="max-width: 100%; max-height: 40vh; border-radius: 4px;"
-                      />
-                    </a>
-                  ) : (
-                    <a
-                      href={asiasta.proofUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      View proof document
-                    </a>
-                  )}
-                </div>
+              <div>
+                <div className="text-muted small mb-1">Registration Proof</div>
+                {isImageUrl(asiasta.proofUrl) ? (
+                  <a
+                    href={asiasta.proofUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="d-inline-block"
+                  >
+                    <img
+                      src={asiasta.proofUrl}
+                      alt="Registration proof"
+                      className="rounded-2 border"
+                      style="max-width: 280px; max-height: 180px; object-fit: contain;"
+                    />
+                  </a>
+                ) : (
+                  <a
+                    href={asiasta.proofUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-sm btn-outline-secondary"
+                  >
+                    View proof ↗
+                  </a>
+                )}
               </div>
             )}
+
             {asiasta.freeText && (
-              <div className="mb-2">
-                <small className="text-muted">
-                  {I18NextService.i18n.t("answer")}
-                </small>
+              <div>
+                <div className="text-muted small mb-1">{I18NextService.i18n.t("answer")}</div>
                 <div
-                  className="md-div"
+                  className="md-div small"
                   dangerouslySetInnerHTML={mdToHtml(asiasta.freeText, () =>
                     this.forceUpdate(),
                   )}
                 />
               </div>
             )}
-          </>
+          </div>
         ) : (
-          <div className="mb-2">
-            <small className="text-muted">
-              {I18NextService.i18n.t("answer")}
-            </small>
+          <div>
+            <div className="text-muted small mb-1">{I18NextService.i18n.t("answer")}</div>
             <div
-              className="md-div"
+              className="md-div small"
               dangerouslySetInnerHTML={mdToHtml(ra.answer, () =>
                 this.forceUpdate(),
               )}
             />
           </div>
         )}
+
         {a.creator_local_user.email && (
-          <div className="mb-2">
-            <small className="text-muted">
-              {I18NextService.i18n.t("email")}
-            </small>
-            <div>
-              <a href={`mailto:${a.creator_local_user.email}`}>
-                {a.creator_local_user.email}
-              </a>
-            </div>
+          <div className="mt-2">
+            <span className="text-muted small">{I18NextService.i18n.t("email")}: </span>
+            <a href={`mailto:${a.creator_local_user.email}`} className="small text-break">
+              {a.creator_local_user.email}
+            </a>
           </div>
         )}
 
         {a.admin && (
-          <div>
+          <div className="mt-2 text-muted small">
             {accepted ? (
               <T i18nKey="approved_by">
                 #
@@ -198,8 +204,8 @@ export class RegistrationApplication extends Component<
                   <PersonListing person={a.admin} />
                 </T>
                 {ra.deny_reason && (
-                  <div>
-                    {I18NextService.i18n.t("deny_reason")}:{" "}
+                  <div className="mt-1">
+                    <span className="fw-semibold">{I18NextService.i18n.t("deny_reason")}:</span>{" "}
                     <div
                       className="md-div d-inline-flex"
                       dangerouslySetInnerHTML={mdToHtml(ra.deny_reason, () =>
@@ -214,8 +220,8 @@ export class RegistrationApplication extends Component<
         )}
 
         {this.state.denyExpanded && (
-          <div className="mb-3">
-            <label className="form-label mb-2">
+          <div className="mt-2">
+            <label className="form-label small fw-semibold mb-1">
               {I18NextService.i18n.t("enter_reason_for_denial")}
             </label>
             <MarkdownTextArea
@@ -227,32 +233,35 @@ export class RegistrationApplication extends Component<
             />
           </div>
         )}
-        {(!ra.admin_id || (ra.admin_id && !accepted)) && (
-          <button
-            className="btn btn-success me-2 my-2"
-            onClick={linkEvent(this, this.handleApprove)}
-            aria-label={I18NextService.i18n.t("approve")}
-          >
-            {this.state.approveLoading ? (
-              <Spinner />
-            ) : (
-              I18NextService.i18n.t("approve")
-            )}
-          </button>
-        )}
-        {(!ra.admin_id || (ra.admin_id && accepted)) && (
-          <button
-            className="btn btn-danger me-2"
-            onClick={linkEvent(this, this.handleDeny)}
-            aria-label={I18NextService.i18n.t("deny")}
-          >
-            {this.state.denyLoading ? (
-              <Spinner />
-            ) : (
-              I18NextService.i18n.t("deny")
-            )}
-          </button>
-        )}
+
+        <div className="d-flex gap-2 mt-3">
+          {(!ra.admin_id || (ra.admin_id && !accepted)) && (
+            <button
+              className="btn btn-success btn-sm"
+              onClick={linkEvent(this, this.handleApprove)}
+              aria-label={I18NextService.i18n.t("approve")}
+            >
+              {this.state.approveLoading ? (
+                <Spinner />
+              ) : (
+                I18NextService.i18n.t("approve")
+              )}
+            </button>
+          )}
+          {(!ra.admin_id || (ra.admin_id && accepted)) && (
+            <button
+              className="btn btn-outline-danger btn-sm"
+              onClick={linkEvent(this, this.handleDeny)}
+              aria-label={I18NextService.i18n.t("deny")}
+            >
+              {this.state.denyLoading ? (
+                <Spinner />
+              ) : (
+                I18NextService.i18n.t("deny")
+              )}
+            </button>
+          )}
+        </div>
       </div>
     );
   }

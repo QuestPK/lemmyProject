@@ -124,8 +124,8 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
             <img
               src={`${getStaticDir()}/assets/asiasta_logo.png`}
               alt="AsiaSTA"
-              className="mr-5 flex-shrink-0"
-              style={{ height: "32px", width: "32px" }}
+              className="me-3 flex-shrink-0"
+              style={{ height: "40px", width: "40px" }}
             />
             {siteView?.site.icon && showAvatars() && (
               <PictrsImage src={siteView.site.icon} icon />

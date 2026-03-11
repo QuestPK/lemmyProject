@@ -34,6 +34,7 @@ import { isBrowser } from "@utils/browser";
 enum RegistrationState {
   Unread,
   All,
+  Approved,
   Denied,
 }
 
@@ -65,6 +66,7 @@ export class RegistrationApplications extends Component<
   RegistrationApplicationsState
 > {
   private isoData = setIsoData<RegistrationApplicationsData>(this.context);
+  private radioId = randomStr();
   state: RegistrationApplicationsState = {
     appsRes: EMPTY_REQUEST,
     siteRes: this.isoData.site_res,
@@ -121,9 +123,16 @@ export class RegistrationApplications extends Component<
             title={this.documentTitle}
             path={this.context.router.route.match.url}
           />
-          <h1 className="h4 mb-4">
-            {I18NextService.i18n.t("registration_applications")}
-          </h1>
+          <div className="d-flex align-items-center justify-content-between mb-4">
+            <h1 className="h4 mb-0">
+              {I18NextService.i18n.t("registration_applications")}
+            </h1>
+            {apps && (
+              <span className="badge bg-secondary fs-6">
+                {apps.length}
+              </span>
+            )}
+          </div>
           {this.selects()}
           {apps ? (
             <>
@@ -136,7 +145,7 @@ export class RegistrationApplications extends Component<
             </>
           ) : (
             appsState === "loading" && (
-              <div className="text-center">
+              <div className="text-center py-5">
                 <Spinner large />
               </div>
             )
@@ -155,7 +164,7 @@ export class RegistrationApplications extends Component<
   }
 
   RegistrationStateRadios() {
-    const radioId = randomStr();
+    const radioId = this.radioId;
 
     return (
       <div className="btn-group btn-group-toggle flex-wrap mb-2" role="group">
@@ -194,6 +203,23 @@ export class RegistrationApplications extends Component<
         </label>
 
         <input
+          id={`${radioId}-approved`}
+          type="radio"
+          className="btn-check"
+          value={RegistrationState.Approved}
+          checked={this.state.registrationState === RegistrationState.Approved}
+          onChange={linkEvent(this, this.handleRegistrationStateChange)}
+        />
+        <label
+          htmlFor={`${radioId}-approved`}
+          className={classNames("btn btn-outline-secondary pointer", {
+            active: this.state.registrationState === RegistrationState.Approved,
+          })}
+        >
+          Approved
+        </label>
+
+        <input
           id={`${radioId}-denied`}
           type="radio"
           className="btn-check"
@@ -215,36 +241,49 @@ export class RegistrationApplications extends Component<
 
   selects() {
     return (
-      <div className="mb-2">
-        <span className="me-3">{this.RegistrationStateRadios()}</span>
+      <div className="mb-4">
+        {this.RegistrationStateRadios()}
       </div>
     );
   }
 
   applicationList(apps: RegistrationApplicationView[]) {
-    if (this.state.registrationState === RegistrationState.Denied) {
-      apps = apps.filter(ra => !ra.creator_local_user.accepted_application);
+    if (this.state.registrationState === RegistrationState.Approved) {
+      apps = apps.filter(ra => ra.creator_local_user.accepted_application);
+    } else if (this.state.registrationState === RegistrationState.Denied) {
+      apps = apps.filter(
+        ra =>
+          ra.registration_application.admin_id &&
+          !ra.creator_local_user.accepted_application,
+      );
     }
     if (apps.length === 0) {
-      const emptyMessage = "no_results";
       return (
-        <div className="text-muted text-center py-4">
-          {I18NextService.i18n.t(emptyMessage)}
+        <div className="text-center py-5 text-muted">
+          <div className="fs-1 mb-2">📭</div>
+          <div>{I18NextService.i18n.t("no_results")}</div>
         </div>
       );
     }
     return (
-      <div>
+      <div className="row row-cols-1 row-cols-md-2 g-3">
         {apps.map(ra => (
-          <div
-            key={ra.registration_application.id}
-            className="card mb-3 border-1"
-          >
-            <div className="card-body">
-              <RegistrationApplication
-                application={ra}
-                onApproveApplication={this.handleApproveApplication}
-              />
+          <div key={ra.registration_application.id} className="col">
+            <div
+              className={classNames("card border-0 shadow-sm h-100", {
+                "border-start border-success border-3":
+                  ra.creator_local_user.accepted_application,
+                "border-start border-danger border-3":
+                  ra.registration_application.admin_id &&
+                  !ra.creator_local_user.accepted_application,
+              })}
+            >
+              <div className="card-body p-3">
+                <RegistrationApplication
+                  application={ra}
+                  onApproveApplication={this.handleApproveApplication}
+                />
+              </div>
             </div>
           </div>
         ))}
@@ -284,6 +323,7 @@ export class RegistrationApplications extends Component<
     const token = (this.refetchToken = Symbol());
     const unread_only =
       this.state.registrationState === RegistrationState.Unread;
+
     this.setState({
       appsRes: LOADING_REQUEST,
     });

@@ -128,7 +128,7 @@ export class Signup extends Component<
           path={this.context.router.route.match.url}
         />
         <div className="row">
-          <div className="col-12 col-lg-6 offset-lg-3">
+          <div className="col-12 col-lg-8 offset-lg-2">
             {this.registerForm()}
           </div>
         </div>
@@ -164,13 +164,13 @@ export class Signup extends Component<
 
 
           <label
-            className="col-sm-2 col-form-label"
+            className="col-sm-3 col-form-label"
             htmlFor="register-username"
           >
             {I18NextService.i18n.t("username")}
           </label>
 
-          <div className="col-sm-10">
+          <div className="col-sm-9">
             <input
               type="text"
               id="register-username"
@@ -186,10 +186,10 @@ export class Signup extends Component<
         </div>
 
         <div className="mb-3 row">
-          <label className="col-sm-2 col-form-label" htmlFor="register-email">
+          <label className="col-sm-3 col-form-label" htmlFor="register-email">
             {I18NextService.i18n.t("email")}
           </label>
-          <div className="col-sm-10">
+          <div className="col-sm-9">
             <input
               type="email"
               id="register-email"
@@ -242,7 +242,7 @@ export class Signup extends Component<
             {/* 
             Moved to top instead 
             <div className="mb-3 row">
-              <div className="offset-sm-2 col-sm-10">
+              <div className="offset-sm-3 col-sm-9">
                 <div className="mt-2 alert alert-warning" role="alert">
                   <Icon icon="alert-triangle" classes="icon-inline me-2" />
                   {I18NextService.i18n.t("fill_out_application")}
@@ -252,12 +252,12 @@ export class Signup extends Component<
 
             <div className="mb-3 row">
               <label
-                className="col-sm-2 col-form-label"
+                className="col-sm-3 col-form-label"
                 htmlFor="registration-id"
               >
                 AsiaSTA Registration ID
               </label>
-              <div className="col-sm-10">
+              <div className="col-sm-9">
                 <input
                   type="text"
                   id="registration-id"
@@ -265,19 +265,19 @@ export class Signup extends Component<
                   value={this.state.form.registration_id}
                   onInput={linkEvent(this, this.handleRegistrationIdChange)}
                   required
-                  placeholder="e.g. ASTA-12345"
+                  placeholder="Your AsiaSTA registration ID"
                 />
               </div>
             </div>
 
             <div className="mb-3 row">
               <label
-                className="col-sm-2 col-form-label"
+                className="col-sm-3 col-form-label"
                 htmlFor="registration-proof"
               >
                 Registration Proof (image or PDF)
               </label>
-              <div className="col-sm-10">
+              <div className="col-sm-9">
                 <input
                   type="file"
                   id="registration-proof"
@@ -300,7 +300,7 @@ export class Signup extends Component<
               </div>
             </div>
             <div className="mb-3 row">
-              <div className="offset-sm-2 col-sm-10">
+              <div className="offset-sm-3 col-sm-9">
                 {siteView.local_site.application_question && (
                   <div
                     className="md-div"
@@ -314,13 +314,13 @@ export class Signup extends Component<
 
             <div className="mb-3 row">
               <label
-                className="col-sm-2 col-form-label"
+                className="col-sm-3 col-form-label"
                 htmlFor="application_answer"
               >
                 {I18NextService.i18n.t("answer")}{" "}
                 <span className="text-muted small">(optional)</span>
               </label>
-              <div className="col-sm-10">
+              <div className="col-sm-9">
                 <MarkdownTextArea
                   initialContent=""
                   onContentChange={this.handleAnswerChange}
@@ -335,7 +335,7 @@ export class Signup extends Component<
         )}
         {this.renderCaptcha()}
         {/* <div className="mb-3 row">
-          <div className="col-sm-10">
+          <div className="col-sm-9">
             <div className="form-check">
               <input
                 className="form-check-input"
@@ -361,7 +361,7 @@ export class Signup extends Component<
           onInput={linkEvent(this, this.handleHoneyPotChange)}
         />
         <div className="mb-3 row">
-          <div className="col-sm-10">
+          <div className="col-sm-9">
             <button type="submit" className="btn btn-secondary">
               {this.state.registerRes.state === "loading" ? (
                 <Spinner />
@@ -383,7 +383,7 @@ export class Signup extends Component<
         const res = this.state.captchaRes.data;
         return (
           <div className="mb-3 row">
-            <label className="col-sm-2" htmlFor="register-captcha">
+            <label className="col-sm-3" htmlFor="register-captcha">
               <span className="me-2">
                 {I18NextService.i18n.t("enter_code")}
               </span>

@@ -85,11 +85,11 @@ class PasswordInput extends Component<PasswordInputProps, PasswordInputState> {
       <>
         <div className={classNames("row", className)}>
           {label && (
-            <label className="col-sm-2 col-form-label" htmlFor={id}>
+            <label className="col-sm-3 col-form-label" htmlFor={id}>
               {label}
             </label>
           )}
-          <div className={`col-sm-${label ? 10 : 12}`}>
+          <div className={`col-sm-${label ? 9 : 12}`}>
             <div className="input-group">
               <input
                 type={show ? "text" : "password"}
