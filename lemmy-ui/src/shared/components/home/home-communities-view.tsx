@@ -105,9 +105,15 @@ export class HomeCommunityView extends Component<
 
     return (
       <div className="home-communities-view">
-        <div className="d-flex align-items-center justify-content-between mb-4">
-          <h2 className="h5 mb-0">{I18NextService.i18n.t("explore_communities")}</h2>
-          <Link to="/communities" className="btn btn-sm btn-outline-secondary">
+        <div className="d-flex align-items-start justify-content-between mb-3">
+          <div>
+            <h4 className="d-flex align-items-center gap-2 mb-1">
+              <Icon icon="compass" classes="" />
+              Explore
+            </h4>
+            <p className="text-muted small mb-0">Browse and discover communities to join.</p>
+          </div>
+          <Link to="/communities" className="btn btn-sm btn-outline-secondary flex-shrink-0">
             {I18NextService.i18n.t("see_all")} →
           </Link>
         </div>
@@ -117,7 +123,7 @@ export class HomeCommunityView extends Component<
             <ListingTypeSelect
               type_={listingType}
               showLocal
-              showAll
+              showSubscribed={false}
               onChange={this.handleListingTypeChange}
             />
           </div>

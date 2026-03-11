@@ -1,5 +1,6 @@
 import { showAvatars } from "@utils/app";
 import { isBrowser } from "@utils/browser";
+import { getStaticDir } from "@utils/env";
 import { numToSI } from "@utils/helpers";
 import { amAdmin, canCreateCommunity } from "@utils/roles";
 import { Component, createRef, linkEvent } from "inferno";
@@ -120,6 +121,12 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
             className="d-flex align-items-center navbar-brand me-md-3"
             onMouseUp={linkEvent(this, handleCollapseClick)}
           >
+            <img
+              src={`${getStaticDir()}/assets/asiasta_logo.png`}
+              alt="AsiaSTA"
+              className="mr-5 flex-shrink-0"
+              style={{ height: "32px", width: "32px" }}
+            />
             {siteView?.site.icon && showAvatars() && (
               <PictrsImage src={siteView.site.icon} icon />
             )}

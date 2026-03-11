@@ -513,6 +513,18 @@ export class Home extends Component<HomeRouteProps, HomeState> {
 
   handleViewChange = (view: "home" | "popular" | "explore" | "create_post" | "create_community") => {
     this.setState({ currentView: view });
+    if (view === "popular") {
+      this.updateUrl({ listingType: "All", sort: "MostComments", pageCursor: undefined });
+    } else if (view === "home") {
+      const myUserInfo = this.state.siteRes.my_user ?? UserService.Instance.myUserInfo;
+      const local_user = myUserInfo?.local_user_view.local_user;
+      const local_site = this.state.siteRes.site_view.local_site;
+      this.updateUrl({
+        listingType: local_user?.default_listing_type ?? local_site.default_post_listing_type,
+        sort: local_user?.default_sort_type ?? local_site.default_sort_type,
+        pageCursor: undefined,
+      });
+    }
   };
 
   get hasFollows(): boolean {
@@ -683,9 +695,27 @@ export class Home extends Component<HomeRouteProps, HomeState> {
   }
 
   get posts() {
+    const { currentView } = this.state;
     return (
       <div className="main-content-wrapper">
         <div>
+          {currentView === "popular" ? (
+            <div className="mb-3">
+              <h4 className="d-flex align-items-center gap-2 mb-1">
+                <Icon icon="flame" classes="text-danger" />
+                Popular
+              </h4>
+              <p className="text-muted small mb-0">Top active posts from all communities across the network.</p>
+            </div>
+          ) : (
+            <div className="mb-3">
+              <h4 className="d-flex align-items-center gap-2 mb-1">
+                <Icon icon="house" classes="" />
+                Home
+              </h4>
+              <p className="text-muted small mb-0">Your personalized feed based on your subscriptions and preferences.</p>
+            </div>
+          )}
           {this.selects}
           {this.listings}
           <PaginatorCursor
@@ -795,6 +825,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
 
   get selects() {
     const { listingType, dataType, sort, showHidden } = this.props;
+    const { currentView } = this.state;
 
     return (
       <div className="row align-items-center mb-3 g-3">
@@ -812,17 +843,19 @@ export class Home extends Component<HomeRouteProps, HomeState> {
             />
           </div>
         )}
-        <div className="col-auto">
-          <ListingTypeSelect
-            type_={
-              listingType ??
-              this.state.siteRes.site_view.local_site.default_post_listing_type
-            }
-            showLocal={showLocal(this.isoData)}
-            showSubscribed
-            onChange={this.handleListingTypeChange}
-          />
-        </div>
+        {currentView !== "popular" && (
+          <div className="col-auto">
+            <ListingTypeSelect
+              type_={
+                listingType ??
+                this.state.siteRes.site_view.local_site.default_post_listing_type
+              }
+              showLocal={false}
+              showSubscribed
+              onChange={this.handleListingTypeChange}
+            />
+          </div>
+        )}
         <div className="col-auto">
           <SortSelect sort={sort} onChange={this.handleSortChange} />
         </div>
