@@ -268,7 +268,7 @@ export class CreatePost extends Component<
         />
         <div className="row">
           <div id="createPostForm" className="col-12 col-lg-9 mb-4">
-            <h1 className="h4 mb-4">{I18NextService.i18n.t("create_post")}</h1>
+            <h1 className="h4 mb-4 poppins-bold">{I18NextService.i18n.t("create_post")}</h1>
             <div className="card">
               <div className="card-body p-4">
             <PostForm

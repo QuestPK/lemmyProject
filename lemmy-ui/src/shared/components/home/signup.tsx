@@ -143,7 +143,7 @@ export class Signup extends Component<
         className="was-validated"
         onSubmit={linkEvent(this, this.handleRegisterSubmit)}
       >
-        <h1 className="h4 mb-4">{this.titleName(siteView)}</h1>
+        <h1 className="h4 mb-4 poppins-bold">{this.titleName(siteView)}</h1>
 
         {this.isLemmyMl && (
           <div className="mb-3 row">
@@ -255,7 +255,7 @@ export class Signup extends Component<
                 className="col-sm-3 col-form-label"
                 htmlFor="registration-id"
               >
-                AsiaSTA Registration ID
+                {I18NextService.i18n.t("asiasta_registration_id_label")}
               </label>
               <div className="col-sm-9">
                 <input
@@ -265,7 +265,7 @@ export class Signup extends Component<
                   value={this.state.form.registration_id}
                   onInput={linkEvent(this, this.handleRegistrationIdChange)}
                   required
-                  placeholder="Your AsiaSTA registration ID"
+                  placeholder={I18NextService.i18n.t("asiasta_registration_id_placeholder")}
                 />
               </div>
             </div>
@@ -275,7 +275,7 @@ export class Signup extends Component<
                 className="col-sm-3 col-form-label"
                 htmlFor="registration-proof"
               >
-                Registration Proof (image or PDF)
+                {I18NextService.i18n.t("registration_proof_label")}
               </label>
               <div className="col-sm-9">
                 <input
@@ -287,14 +287,14 @@ export class Signup extends Component<
                   required
                 />
                 {this.state.proofUploading && (
-                  <div className="mt-1 text-muted small">
-                    <Spinner /> Uploading…
+                  <div className="mt-1 text-muted small poppins-extralight">
+                    <Spinner /> {I18NextService.i18n.t("uploading")}
                   </div>
                 )}
                 {this.state.form.registration_proof_url && (
                   <div className="mt-1 text-success small">
                     <Icon icon="check" classes="icon-inline me-1" />
-                    Proof uploaded successfully.
+                    {I18NextService.i18n.t("proof_uploaded_successfully")}
                   </div>
                 )}
               </div>
@@ -318,7 +318,7 @@ export class Signup extends Component<
                 htmlFor="application_answer"
               >
                 {I18NextService.i18n.t("answer")}{" "}
-                <span className="text-muted small">(optional)</span>
+                <span className="text-muted small poppins-extralight">(optional)</span>
               </label>
               <div className="col-sm-9">
                 <MarkdownTextArea

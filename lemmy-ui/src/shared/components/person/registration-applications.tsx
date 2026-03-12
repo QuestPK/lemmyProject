@@ -124,7 +124,7 @@ export class RegistrationApplications extends Component<
             path={this.context.router.route.match.url}
           />
           <div className="d-flex align-items-center justify-content-between mb-4">
-            <h1 className="h4 mb-0">
+            <h1 className="h4 mb-0 poppins-bold">
               {I18NextService.i18n.t("registration_applications")}
             </h1>
             {apps && (
@@ -216,7 +216,7 @@ export class RegistrationApplications extends Component<
             active: this.state.registrationState === RegistrationState.Approved,
           })}
         >
-          Approved
+          {I18NextService.i18n.t("approved")}
         </label>
 
         <input

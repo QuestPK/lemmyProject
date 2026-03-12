@@ -186,7 +186,7 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
               title={this.documentTitle}
               path={this.context.router.route.match.url}
             />
-            <h1 className="h4 mb-4">{I18NextService.i18n.t("reports")}</h1>
+            <h1 className="h4 mb-4 poppins-bold">{I18NextService.i18n.t("reports")}</h1>
             {this.selects()}
             {this.section}
             <Paginator
@@ -504,7 +504,7 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
         this.state.messageReportsRes.state === "loading")
     ) {
       return (
-        <h5>
+        <h5 className="poppins-bold">
           <Spinner large />
         </h5>
       );
@@ -534,7 +534,7 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
     switch (res.state) {
       case "loading":
         return (
-          <h5>
+          <h5 className="poppins-bold">
             <Spinner large />
           </h5>
         );
@@ -573,7 +573,7 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
     switch (res.state) {
       case "loading":
         return (
-          <h5>
+          <h5 className="poppins-bold">
             <Spinner large />
           </h5>
         );
@@ -612,7 +612,7 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
     switch (res.state) {
       case "loading":
         return (
-          <h5>
+          <h5 className="poppins-bold">
             <Spinner large />
           </h5>
         );

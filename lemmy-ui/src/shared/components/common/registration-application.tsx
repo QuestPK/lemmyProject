@@ -91,7 +91,7 @@ export class RegistrationApplication extends Component<
 
     const statusBadge = accepted ? (
       <span className="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-        ✓ Approved
+        ✓ {I18NextService.i18n.t("approved")}
       </span>
     ) : ra.admin_id ? (
       <span className="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
@@ -99,7 +99,7 @@ export class RegistrationApplication extends Component<
       </span>
     ) : (
       <span className="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1">
-        ⏳ Pending
+        ⏳ {I18NextService.i18n.t("pending")}
       </span>
     );
 
@@ -109,8 +109,8 @@ export class RegistrationApplication extends Component<
         <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
           <div className="d-flex align-items-center gap-2">
             <PersonListing person={a.creator} />
-            <span className="text-muted small">·</span>
-            <span className="text-muted small">
+            <span className="text-muted small poppins-extralight">·</span>
+            <span className="text-muted small poppins-extralight">
               <MomentTime showAgo published={ra.published} />
             </span>
           </div>
@@ -123,13 +123,13 @@ export class RegistrationApplication extends Component<
         {isAsiasta ? (
           <div className="d-flex flex-column gap-2">
             <div className="d-flex align-items-baseline gap-2">
-              <span className="text-muted small">Registration ID</span>
+              <span className="text-muted small poppins-extralight">{I18NextService.i18n.t("registration_id")}</span>
               <span className="fw-semibold small">{asiasta.registrationId}</span>
             </div>
 
             {asiasta.proofUrl && (
               <div>
-                <div className="text-muted small mb-1">Registration Proof</div>
+                <div className="text-muted small mb-1 poppins-extralight">{I18NextService.i18n.t("registration_proof")}</div>
                 {isImageUrl(asiasta.proofUrl) ? (
                   <a
                     href={asiasta.proofUrl}
@@ -151,7 +151,7 @@ export class RegistrationApplication extends Component<
                     rel="noopener noreferrer"
                     className="btn btn-sm btn-outline-secondary"
                   >
-                    View proof ↗
+                    {I18NextService.i18n.t("view_proof")}
                   </a>
                 )}
               </div>
@@ -159,7 +159,7 @@ export class RegistrationApplication extends Component<
 
             {asiasta.freeText && (
               <div>
-                <div className="text-muted small mb-1">{I18NextService.i18n.t("answer")}</div>
+                <div className="text-muted small mb-1 poppins-extralight">{I18NextService.i18n.t("answer")}</div>
                 <div
                   className="md-div small"
                   dangerouslySetInnerHTML={mdToHtml(asiasta.freeText, () =>
@@ -171,7 +171,7 @@ export class RegistrationApplication extends Component<
           </div>
         ) : (
           <div>
-            <div className="text-muted small mb-1">{I18NextService.i18n.t("answer")}</div>
+            <div className="text-muted small mb-1 poppins-extralight">{I18NextService.i18n.t("answer")}</div>
             <div
               className="md-div small"
               dangerouslySetInnerHTML={mdToHtml(ra.answer, () =>
@@ -183,7 +183,7 @@ export class RegistrationApplication extends Component<
 
         {a.creator_local_user.email && (
           <div className="mt-2">
-            <span className="text-muted small">{I18NextService.i18n.t("email")}: </span>
+            <span className="text-muted small poppins-extralight">{I18NextService.i18n.t("email")}: </span>
             <a href={`mailto:${a.creator_local_user.email}`} className="small text-break">
               {a.creator_local_user.email}
             </a>
@@ -191,7 +191,7 @@ export class RegistrationApplication extends Component<
         )}
 
         {a.admin && (
-          <div className="mt-2 text-muted small">
+          <div className="mt-2 text-muted small poppins-extralight">
             {accepted ? (
               <T i18nKey="approved_by">
                 #

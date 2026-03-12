@@ -450,7 +450,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
                 <HomeCommunityView siteRes={this.state.siteRes} />
               ) : currentView === "create_post" ? (
                 <div className="p-3">
-                  <h4 className="mb-3">{I18NextService.i18n.t("create_post")}</h4>
+                  <h4 className="mb-3 poppins-bold">{I18NextService.i18n.t("create_post")}</h4>
                   <div className="card">
                     <div className="card-body p-4">
                       <PostForm
@@ -478,7 +478,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
                 </div>
               ) : currentView === "create_community" ? (
                 <div className="p-3">
-                  <h4 className="mb-3">{I18NextService.i18n.t("create_community")}</h4>
+                  <h4 className="mb-3 poppins-bold">{I18NextService.i18n.t("create_community")}</h4>
                   <CommunityForm
                     allLanguages={this.state.siteRes.all_languages}
                     siteLanguages={this.state.siteRes.discussion_languages}
@@ -701,15 +701,15 @@ export class Home extends Component<HomeRouteProps, HomeState> {
         <div>
           {currentView === "popular" ? (
             <div className="mb-3">
-              <h4 className="d-flex align-items-center gap-2 mb-1">
+              <h4 className="d-flex align-items-center gap-2 poppins-bold mb-1">
                 <Icon icon="flame" classes="text-danger" />
                 Popular
               </h4>
-              <p className="text-muted small mb-0">Top active posts from all communities across the network.</p>
+              <p className="text-muted small mb-0 ">Top active posts from all communities across the network.</p>
             </div>
           ) : (
             <div className="mb-3">
-              <h4 className="d-flex align-items-center gap-2 mb-1">
+              <h4 className="d-flex align-items-center poppins-bold gap-2 mb-1">
                 <Icon icon="house" classes="" />
                 Home
               </h4>

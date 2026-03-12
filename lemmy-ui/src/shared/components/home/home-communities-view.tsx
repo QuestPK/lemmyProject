@@ -107,11 +107,11 @@ export class HomeCommunityView extends Component<
       <div className="home-communities-view">
         <div className="d-flex align-items-start justify-content-between mb-3">
           <div>
-            <h4 className="d-flex align-items-center gap-2 mb-1">
+            <h4 className="d-flex align-items-center gap-2 mb-1 poppins-bold">
               <Icon icon="compass" classes="" />
-              Explore
+              {I18NextService.i18n.t("explore")}
             </h4>
-            <p className="text-muted small mb-0">Browse and discover communities to join.</p>
+            <p className="text-muted small mb-0 ">{I18NextService.i18n.t("browse_and_discover")}</p>
           </div>
           <Link to="/communities" className="btn btn-sm btn-outline-secondary flex-shrink-0">
             {I18NextService.i18n.t("see_all")} →
@@ -135,7 +135,7 @@ export class HomeCommunityView extends Component<
         {listCommunitiesResponse.state === "loading" && (
           <div className="text-center py-5">
             <div className="spinner-border" role="status">
-              <span className="visually-hidden">Loading...</span>
+              <span className="visually-hidden">{I18NextService.i18n.t("loading")}</span>
             </div>
           </div>
         )}
@@ -191,15 +191,15 @@ export class HomeCommunityView extends Component<
               </div>
             )}
             <div style="flex: 1; min-width: 0;">
-              <h6 className="card-title mb-0 fw-semibold text-truncate">
+              <h6 className="card-title mb-0 fw-semibold text-truncate poppins-bold">
                 {community.title || community.name}
               </h6>
-              <small className="text-muted d-block text-truncate">
+              <small className="text-muted d-block text-truncate poppins-extralight">
                 {serverPart}c/{community.name}
               </small>
             </div>
             {community.nsfw && (
-              <span className="badge bg-danger ms-auto flex-shrink-0">NSFW</span>
+              <span className="badge bg-danger ms-auto flex-shrink-0">{I18NextService.i18n.t("nsfw")}</span>
             )}
           </div>
 
@@ -225,7 +225,7 @@ export class HomeCommunityView extends Component<
 
           {/* Description */}
           {community.description && (
-            <p className="small text-muted mb-2" style="line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+            <p className="small text-muted mb-2 poppins-extralight" style="line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
               {community.description}
             </p>
           )}
@@ -234,7 +234,7 @@ export class HomeCommunityView extends Component<
           {posts?.state === "success" && posts.data.posts.length > 0 && (
             <div className="mt-auto pt-1">
               <div className="small fw-semibold mb-1" style="color: var(--bs-secondary);">
-                Recent Posts
+                {I18NextService.i18n.t("recent_posts")}
               </div>
               <div className="d-flex flex-column gap-1">
                 {posts.data.posts.slice(0, 3).map(post => (

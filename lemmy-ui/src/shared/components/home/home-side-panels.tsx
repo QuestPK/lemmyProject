@@ -7,6 +7,7 @@ import {
   ListCommunitiesResponse,
   PostView,
 } from "lemmy-js-client";
+import { I18NextService } from "../../services";
 import { RequestState } from "../../services/HttpService";
 import { CommunityLink } from "../community/community-link";
 import { PersonListing } from "../person/person-listing";
@@ -55,11 +56,11 @@ export class HomeSidePanels extends Component<HomeSidePanelsProps, Record<string
       <section className="card border-secondary mb-3 home-side-panel">
         <div className="card-header py-2">
           <div className="d-flex align-items-center justify-content-between">
-            <h6 className="mb-0 fw-bold text-uppercase small">
-              Top Communities
+            <h6 className="mb-0 fw-bold text-uppercase small poppins-bold">
+              {I18NextService.i18n.t("top_communities")}
             </h6>
             <Link to="/communities" className="small text-muted text-decoration-none ms-3 flex-shrink-0">
-              Explore →
+              {I18NextService.i18n.t("explore")} →
             </Link>
           </div>
         </div>
@@ -78,11 +79,11 @@ export class HomeSidePanels extends Component<HomeSidePanelsProps, Record<string
                 <div className="d-block">
                   <CommunityLink community={cv.community} />
                 </div>
-                <div className="small text-muted">
+                <div className="small text-muted poppins-extralight">
                   {numToSI(cv.counts.subscribers)}{" "}
-                  subscribers
+                  {I18NextService.i18n.t("subscribers_stat")}
                   {" · "}
-                  {numToSI(cv.counts.users_active_month)} active/mo
+                  {numToSI(cv.counts.users_active_month)} {I18NextService.i18n.t("active_per_month")}
                 </div>
               </div>
             </div>
@@ -102,8 +103,8 @@ export class HomeSidePanels extends Component<HomeSidePanelsProps, Record<string
     return (
       <section className="card border-secondary mb-3 home-side-panel">
         <div className="card-header py-2">
-          <h6 className="mb-0 fw-bold text-uppercase small">
-            Top Posts
+          <h6 className="mb-0 fw-bold text-uppercase small poppins-bold">
+            {I18NextService.i18n.t("top_posts")}
           </h6>
         </div>
         <div className="card-body p-0">
@@ -152,8 +153,8 @@ export class HomeSidePanels extends Component<HomeSidePanelsProps, Record<string
     return (
       <section className="card border-secondary mb-3 home-side-panel">
         <div className="card-header py-2">
-          <h6 className="mb-0 fw-bold text-uppercase small">
-            Top Contributors
+          <h6 className="mb-0 fw-bold text-uppercase small poppins-bold">
+            {I18NextService.i18n.t("top_contributors")}
           </h6>
         </div>
         <div className="card-body p-0">

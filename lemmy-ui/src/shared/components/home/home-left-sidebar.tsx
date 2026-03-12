@@ -31,7 +31,7 @@ export class HomeLeftSidebar extends Component<HomeLeftSidebarProps, Record<stri
             style="text-align: left;"
           >
             <Icon icon="house" classes="left-sidebar-icon" />
-            <span>Home</span>
+            <span>{I18NextService.i18n.t("home")}</span>
           </button>
           <button
             className={`left-sidebar-item border-0 w-100 text-start ${currentView === "popular" ? "active" : ""}`}
@@ -39,7 +39,7 @@ export class HomeLeftSidebar extends Component<HomeLeftSidebarProps, Record<stri
             style="text-align: left;"
           >
             <Icon icon="flame" classes="left-sidebar-icon" />
-            <span>Popular</span>
+            <span>{I18NextService.i18n.t("popular")}</span>
           </button>
           <button
             className={`left-sidebar-item border-0 w-100 text-start ${currentView === "explore" ? "active" : ""}`}
@@ -47,7 +47,7 @@ export class HomeLeftSidebar extends Component<HomeLeftSidebarProps, Record<stri
             style="text-align: left;"
           >
             <Icon icon="compass" classes="left-sidebar-icon" />
-            <span>Explore</span>
+            <span>{I18NextService.i18n.t("explore")}</span>
           </button>
         </section>
 

@@ -68,8 +68,8 @@ class EditCommunityModal extends Component<EditCommunityModalProps, any> {
         <div className="modal-dialog modal-lg modal-dialog-scrollable">
           <div className="modal-content">
             <div className="modal-header">
-              <h5 className="modal-title" id="editCommunityModalTitle">
-                Edit Community
+              <h5 className="modal-title poppins-bold" id="editCommunityModalTitle">
+                {I18NextService.i18n.t("edit_community")}
               </h5>
               <button
                 type="button"
@@ -338,7 +338,7 @@ export class Sidebar extends Component<SidebarProps, SidebarState> {
 
     return (
       <div>
-        <h2 className="h5 mb-0">
+        <h2 className="h5 mb-0 poppins-bold">
           {this.props.showIcon && !community.removed && (
             <BannerIconHeader icon={community.icon} banner={community.banner} />
           )}
@@ -346,17 +346,17 @@ export class Sidebar extends Component<SidebarProps, SidebarState> {
             <CommunityLink community={community} hideAvatar />
           </span>
           {community.removed && (
-            <small className="me-2 text-muted fst-italic">
+            <small className="me-2 text-muted fst-italic poppins-extralight">
               {I18NextService.i18n.t("removed")}
             </small>
           )}
           {community.deleted && (
-            <small className="me-2 text-muted fst-italic">
+            <small className="me-2 text-muted fst-italic poppins-extralight">
               {I18NextService.i18n.t("deleted")}
             </small>
           )}
           {community.nsfw && (
-            <small className="me-2 text-muted fst-italic">
+            <small className="me-2 text-muted fst-italic poppins-extralight">
               {I18NextService.i18n.t("nsfw")}
             </small>
           )}

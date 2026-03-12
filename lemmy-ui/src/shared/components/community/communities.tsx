@@ -142,7 +142,7 @@ export class Communities extends Component<
     switch (this.state.listCommunitiesResponse.state) {
       case "loading":
         return (
-          <h5>
+          <h5 className="poppins-bold">
             <Spinner large />
           </h5>
         );
@@ -234,7 +234,7 @@ export class Communities extends Component<
           path={this.context.router.route.match.url}
         />
         <div>
-          <h1 className="h4 mb-4">
+          <h1 className="h4 mb-4 poppins-bold">
             {I18NextService.i18n.t("list_of_communities")}
           </h1>
           <div className="row g-3 align-items-center mb-2">

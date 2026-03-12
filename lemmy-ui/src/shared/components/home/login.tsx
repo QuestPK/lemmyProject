@@ -201,7 +201,7 @@ export class Login extends Component<LoginRouteProps, State> {
     return (
       <div>
         <form onSubmit={linkEvent(this, handleLoginSubmit)}>
-          <h1 className="h4 mb-4">{I18NextService.i18n.t("login")}</h1>
+          <h4 className="h4 mb-4 poppins-bold">{I18NextService.i18n.t("login")}</h4>
           <div className="mb-3 row">
             <label
               className="col-sm-2 col-form-label"

@@ -361,6 +361,6 @@ export class CommunityForm extends Component<
   }
 
   handleDiscussionLanguageChange(val: number[]) {
-    this.setState(s => ((s.form.discussion_languages = val), s));
+    this.setState(s => ((s.form.discussion_languages = val.length ? val : undefined), s));
   }
 }
