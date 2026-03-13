@@ -759,36 +759,46 @@ export class Home extends Component<HomeRouteProps, HomeState> {
           return <PostsLoadingSkeleton />;
         case "success": {
           const posts = this.state.postsRes.data.posts;
+          const isLoggedOut = !UserService.Instance.myUserInfo;
           return (
-            <PostListings
-              posts={posts}
-              showCommunity
-              showBodyPreview
-              removeDuplicates
-              enableDownvotes={enableDownvotes(siteRes)}
-              voteDisplayMode={voteDisplayMode(siteRes)}
-              enableNsfw={enableNsfw(siteRes)}
-              allLanguages={siteRes.all_languages}
-              siteLanguages={siteRes.discussion_languages}
-              onBlockPerson={this.handleBlockPerson}
-              onPostEdit={this.handlePostEdit}
-              onPostVote={this.handlePostVote}
-              onPostReport={this.handlePostReport}
-              onLockPost={this.handleLockPost}
-              onDeletePost={this.handleDeletePost}
-              onRemovePost={this.handleRemovePost}
-              onSavePost={this.handleSavePost}
-              onPurgePerson={this.handlePurgePerson}
-              onPurgePost={this.handlePurgePost}
-              onBanPerson={this.handleBanPerson}
-              onBanPersonFromCommunity={this.handleBanFromCommunity}
-              onAddModToCommunity={this.handleAddModToCommunity}
-              onAddAdmin={this.handleAddAdmin}
-              onTransferCommunity={this.handleTransferCommunity}
-              onFeaturePost={this.handleFeaturePost}
-              onMarkPostAsRead={async () => {}}
-              onHidePost={this.handleHidePost}
-            />
+            <div className={isLoggedOut ? "post-list-gated" : ""}>
+              <PostListings
+                posts={posts}
+                showCommunity
+                showBodyPreview
+                removeDuplicates
+                enableDownvotes={enableDownvotes(siteRes)}
+                voteDisplayMode={voteDisplayMode(siteRes)}
+                enableNsfw={enableNsfw(siteRes)}
+                allLanguages={siteRes.all_languages}
+                siteLanguages={siteRes.discussion_languages}
+                onBlockPerson={this.handleBlockPerson}
+                onPostEdit={this.handlePostEdit}
+                onPostVote={this.handlePostVote}
+                onPostReport={this.handlePostReport}
+                onLockPost={this.handleLockPost}
+                onDeletePost={this.handleDeletePost}
+                onRemovePost={this.handleRemovePost}
+                onSavePost={this.handleSavePost}
+                onPurgePerson={this.handlePurgePerson}
+                onPurgePost={this.handlePurgePost}
+                onBanPerson={this.handleBanPerson}
+                onBanPersonFromCommunity={this.handleBanFromCommunity}
+                onAddModToCommunity={this.handleAddModToCommunity}
+                onAddAdmin={this.handleAddAdmin}
+                onTransferCommunity={this.handleTransferCommunity}
+                onFeaturePost={this.handleFeaturePost}
+                onMarkPostAsRead={async () => {}}
+                onHidePost={this.handleHidePost}
+              />
+              {isLoggedOut && (
+                <div className="post-gate-overlay">
+                  <Link to="/login" className="btn btn-primary btn-lg px-4 py-2">
+                    {I18NextService.i18n.t("login_to_join_discussion")}
+                  </Link>
+                </div>
+              )}
+            </div>
           );
         }
       }
@@ -839,38 +849,30 @@ export class Home extends Component<HomeRouteProps, HomeState> {
     const { currentView } = this.state;
 
     return (
-      <div className="row align-items-center mb-3 g-3">
-        <div className="col-auto">
-          <DataTypeSelect
-            type_={dataType}
-            onChange={this.handleDataTypeChange}
-          />
-        </div>
+      <div className="d-flex align-items-center flex-wrap gap-2 mb-3 home-selects">
+        <DataTypeSelect
+          type_={dataType}
+          onChange={this.handleDataTypeChange}
+        />
         {dataType === DataType.Post && UserService.Instance.myUserInfo && (
-          <div className="col-auto">
-            <PostHiddenSelect
-              showHidden={showHidden}
-              onShowHiddenChange={this.handleShowHiddenChange}
-            />
-          </div>
+          <PostHiddenSelect
+            showHidden={showHidden}
+            onShowHiddenChange={this.handleShowHiddenChange}
+          />
         )}
         {currentView !== "popular" && (
-          <div className="col-auto">
-            <ListingTypeSelect
-              type_={
-                listingType ??
-                this.state.siteRes.site_view.local_site.default_post_listing_type
-              }
-              showLocal={false}
-              showSubscribed
-              onChange={this.handleListingTypeChange}
-            />
-          </div>
+          <ListingTypeSelect
+            type_={
+              listingType ??
+              this.state.siteRes.site_view.local_site.default_post_listing_type
+            }
+            showLocal={false}
+            showSubscribed
+            onChange={this.handleListingTypeChange}
+          />
         )}
-        <div className="col-auto">
-          <SortSelect sort={sort} onChange={this.handleSortChange} />
-        </div>
-        <div className="col-auto ps-0">
+        <SortSelect sort={sort} onChange={this.handleSortChange} />
+        <div className="ps-0">
           {getRss(
             listingType ??
               this.state.siteRes.site_view.local_site.default_post_listing_type,

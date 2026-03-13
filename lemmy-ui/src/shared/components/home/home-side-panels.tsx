@@ -123,17 +123,15 @@ export class HomeSidePanels extends Component<HomeSidePanelsProps, Record<string
                 >
                   {pv.post.name}
                 </Link>
-                <div className="d-flex flex-wrap gap-2 mt-1">
-                  <span className="badge bg-secondary-subtle text-secondary-emphasis small">
-                    ↑ {numToSI(pv.counts.score)}
-                  </span>
-                  <span className="badge bg-secondary-subtle text-secondary-emphasis small">
-                    💬 {numToSI(pv.counts.comments)}
-                  </span>
+                <div className="d-flex align-items-center gap-1 mt-1 flex-wrap">
                   <CommunityLink
                     community={pv.community}
                     muted
                   />
+                  <span className="text-muted" style="font-size:0.7rem;">·</span>
+                  <span className="text-muted" style="font-size:0.7rem;">↑{numToSI(pv.counts.score)}</span>
+                  <span className="text-muted" style="font-size:0.7rem;">·</span>
+                  <span className="text-muted" style="font-size:0.7rem;">💬{numToSI(pv.counts.comments)}</span>
                 </div>
               </div>
             </div>

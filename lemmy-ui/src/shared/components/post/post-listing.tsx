@@ -320,6 +320,14 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
     return <></>;
   }
 
+  get hasImageThumbnail(): boolean {
+    const post = this.postView.post;
+    const url = post.url;
+    const thumbnail = post.thumbnail_url;
+    if (this.props.hideImage) return false;
+    return !!(thumbnail || (url && isImage(url)));
+  }
+
   imgThumb(src: string) {
     const pv = this.postView;
     return (
@@ -837,10 +845,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
               </div>
             )}
             <div className="col flex-grow-1">
-              <div className="row">
-                <div className="col flex-grow-0 px-0">
-                  <div className="">{this.thumbnail()}</div>
-                </div>
+              <div className="row align-items-start">
                 <div className="col flex-grow-1">
                   {this.postTitleLine()}
                   {this.bodyPreview()}
@@ -848,6 +853,11 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
                   {this.commentsLine()}
                   {this.duplicatesLine()}
                 </div>
+                {this.hasImageThumbnail && (
+                  <div className="col flex-grow-0 ps-0">
+                    <div className="">{this.thumbnail()}</div>
+                  </div>
+                )}
               </div>
             </div>
           </article>

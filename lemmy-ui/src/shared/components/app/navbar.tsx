@@ -312,13 +312,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                   title={this.state.themeMode === "dark" ? "Light mode" : "Dark mode"}
                   aria-label="Toggle theme"
                 >
-                  <span className="mt-1">
-
-                   {this.state.themeMode === "dark" ? "☼" : "☾"}
-                  </span>
-                  {/* <span className="ms-1">
-                    {this.state.themeMode === "dark" ? "Light" : "Dark"}
-                  </span> */}
+                  <Icon icon={this.state.themeMode === "dark" ? "sun" : "moon"} />
                 </button>
               </li>
               <li id="navSearch" className="nav-item">

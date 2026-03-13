@@ -973,3 +973,56 @@ br.big {
 .lang-select-clear:hover {
   text-decoration: underline;
 }
+
+/* Home controls - smaller selects */
+.home-selects .btn-group .btn,
+.home-selects .listing-type-select .btn,
+.home-selects .data-type-select .btn {
+  font-size: 0.8rem;
+  padding: 0.25rem 0.6rem;
+  line-height: 1.4;
+}
+
+.home-selects .sort-select.form-select {
+  font-size: 0.8rem;
+  padding: 0.25rem 1.75rem 0.25rem 0.6rem;
+  height: auto;
+}
+
+/* Post gate - gradient overlay for logged-out users */
+.post-list-gated {
+  position: relative;
+}
+
+.post-list-gated::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 220px;
+  background: linear-gradient(to bottom, transparent, var(--bs-body-bg) 80%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.post-gate-overlay {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem 0 0.5rem;
+  margin-top: -80px;
+}
+
+/* Post thumbnail on right side */
+.post-container .thumbnail {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+/* Hide fat placeholder squares - only show real thumbnails */
+.post-container .thumbnail.bg-light {
+  display: none;
+}

@@ -1,9 +1,9 @@
 import { canCreateCommunity } from "@utils/roles";
 import { Component } from "inferno";
-import { NavLink } from "inferno-router";
 import { GetSiteResponse } from "lemmy-js-client";
 import { I18NextService, UserService } from "../../services";
 import { Icon } from "../common/icon";
+import { toast } from "../../toast";
 
 interface HomeLeftSidebarProps {
   siteRes: GetSiteResponse;
@@ -80,13 +80,24 @@ export class HomeLeftSidebar extends Component<HomeLeftSidebarProps, Record<stri
               )}
             </>
           ) : (
-            <NavLink
-              to="/login"
-              className="left-sidebar-item"
-            >
-              <Icon icon="edit" classes="left-sidebar-icon" />
-              <span>{I18NextService.i18n.t("create_post")}</span>
-            </NavLink>
+            <>
+              <button
+                className="left-sidebar-item border-0 w-100 text-start"
+                onClick={() => toast(I18NextService.i18n.t("please_login_create_content"), "warning")}
+                style="text-align: left;"
+              >
+                <Icon icon="edit" classes="left-sidebar-icon" />
+                <span>{I18NextService.i18n.t("create_post")}</span>
+              </button>
+              <button
+                className="left-sidebar-item border-0 w-100 text-start"
+                onClick={() => toast(I18NextService.i18n.t("please_login_create_content"), "warning")}
+                style="text-align: left;"
+              >
+                <Icon icon="users" classes="left-sidebar-icon" />
+                <span>{I18NextService.i18n.t("create_community")}</span>
+              </button>
+            </>
           )}
         </section>
       </nav>
