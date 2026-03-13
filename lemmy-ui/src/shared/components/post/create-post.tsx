@@ -379,14 +379,19 @@ export class CreatePost extends Component<
   }
 
   async handlePostCreate(form: CreatePostI, bypassNavWarning: () => void) {
+    console.log("[CreatePost] Submitting post form:", JSON.stringify(form, null, 2));
     this.setState({ loading: true });
     const res = await HttpService.client.createPost(form);
 
+    console.log("[CreatePost] API response state:", res.state);
     if (res.state === "success") {
       const postId = res.data.post_view.post.id;
       bypassNavWarning();
       this.props.history.replace(`/post/${postId}`);
     } else if (res.state === "failed") {
+      console.error("[CreatePost] Failed! Error:", res.err);
+      console.error("[CreatePost] Error name:", res.err.name);
+      console.error("[CreatePost] Error message:", (res.err as any).message);
       this.setState({
         loading: false,
       });

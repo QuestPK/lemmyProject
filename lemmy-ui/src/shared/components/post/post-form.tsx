@@ -114,6 +114,9 @@ function handlePostSubmit(i: PostForm, event: any) {
   const pForm = i.state.form;
   const pv = i.props.post_view;
 
+  console.log("[PostForm] Submitting post with language_id:", pForm.language_id, "community_id:", pForm.community_id);
+  console.log("[PostForm] Full form state:", JSON.stringify(pForm, null, 2));
+
   if (pv) {
     i.props.onEdit?.(
       {
@@ -856,6 +859,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
   }
 
   handleLanguageChange(val: number[]) {
+    console.log("[PostForm] Language changed to IDs:", val, "-> using:", val.at(0));
     this.setState(s => ((s.form.language_id = val.at(0)), s));
     this.updateUrl(() => this.props.onLanguageChange?.(val.at(0)));
   }
@@ -884,6 +888,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
   });
 
   handleCommunitySelect(choice: Choice) {
+    this.setState(s => ((s.form.community_id = getIdFromString(choice.value)), s));
     this.updateUrl(() => this.props.onSelectCommunity?.(choice));
   }
 

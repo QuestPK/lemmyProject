@@ -62,7 +62,7 @@ export class LanguageSelect extends Component<
     }
   }
 
-  /** Returns only the 5 site languages from allLanguages, matched by ISO code */
+  /** Returns the 5 supported languages from allLanguages, matched by ISO code */
   get filteredLangs(): Language[] {
     const { allLanguages } = this.props;
     const result: Language[] = [];
@@ -108,14 +108,18 @@ export class LanguageSelect extends Component<
 
   handleToggleLanguage(langId: number) {
     const current = this.props.selectedLanguageIds ?? [];
+    const lang = this.filteredLangs.find(l => l.id === langId);
+    console.log(`[LanguageSelect] Toggling language: id=${langId}, code=${lang?.code}, name=${lang?.name}, multiple=${this.props.multiple}, current=`, current);
     if (this.props.multiple) {
       const next = current.includes(langId)
         ? current.filter(id => id !== langId)
         : [...current, langId];
+      console.log("[LanguageSelect] New selection (multiple):", next);
       this.props.onChange(next);
     } else {
       // Single select — selecting again deselects
       const next = current.includes(langId) ? [] : [langId];
+      console.log("[LanguageSelect] New selection (single):", next);
       this.props.onChange(next);
       this.setState({ open: false });
     }

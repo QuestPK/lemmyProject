@@ -127,13 +127,19 @@ export class CommunityForm extends Component<
                     onInput={linkEvent(this, this.handleCommunityNameChange)}
                     required
                     minLength={3}
+                    maxLength={20}
                     pattern={validActorRegexPattern}
                     title={I18NextService.i18n.t("community_reqs")}
                   />
-                  <p className="text-muted small mt-1 mb-0">
-                    <Icon icon="info" classes="icon-inline me-1" />
-                    {I18NextService.i18n.t("community_reqs")}
-                  </p>
+                  <div className="d-flex justify-content-between align-items-start mt-1">
+                    <p className="text-muted small mb-0">
+                      <Icon icon="info" classes="icon-inline me-1" />
+                      {I18NextService.i18n.t("community_reqs")}
+                    </p>
+                    <span className={`small ${(this.state.form.name?.length ?? 0) >= 20 ? "text-danger" : "text-muted"}`}>
+                      {this.state.form.name?.length ?? 0}/20
+                    </span>
+                  </div>
                 </div>
               </div>
             )}
@@ -291,6 +297,7 @@ export class CommunityForm extends Component<
     i.setState({ submitted: true });
     const cForm = i.state.form;
 
+
     const cv = i.props.community_view;
 
     if (cv) {
@@ -361,6 +368,7 @@ export class CommunityForm extends Component<
   }
 
   handleDiscussionLanguageChange(val: number[]) {
+    console.log("[CommunityForm] Language selection changed:", val);
     this.setState(s => ((s.form.discussion_languages = val.length ? val : undefined), s));
   }
 }

@@ -1,4 +1,4 @@
-import { enableNsfw, setIsoData } from "@utils/app";
+import { setIsoData } from "@utils/app";
 import { Component } from "inferno";
 import {
   CreateCommunity as CreateCommunityI,
@@ -51,7 +51,6 @@ export class CreateCommunity extends Component<
             </h1>
             <CommunityForm
               onUpsertCommunity={this.handleCommunityCreate}
-              enableNsfw={enableNsfw(this.state.siteRes)}
               allLanguages={this.state.siteRes.all_languages}
               siteLanguages={this.state.siteRes.discussion_languages}
               communityLanguages={this.state.siteRes.discussion_languages}
@@ -64,11 +63,14 @@ export class CreateCommunity extends Component<
   }
 
   async handleCommunityCreate(form: CreateCommunityI) {
+    console.log("[CreateCommunity] Submitting form:", JSON.stringify(form, null, 2));
     this.setState({ loading: true });
 
     const res = await HttpService.client.createCommunity(form);
 
+    console.log("[CreateCommunity] API response state:", res.state);
     if (res.state === "success") {
+      console.log("[CreateCommunity] Success! Community:", res.data.community_view.community);
       const myUser = UserService.Instance.myUserInfo!;
       UserService.Instance.myUserInfo?.moderates.push({
         community: res.data.community_view.community,
@@ -77,9 +79,13 @@ export class CreateCommunity extends Component<
       const name = res.data.community_view.community.name;
       this.props.history.replace(`/c/${name}`);
     } else if (res.state === "failed") {
+      console.error("[CreateCommunity] Failed! Error:", res.err);
+      console.error("[CreateCommunity] Error name:", res.err.name);
+      console.error("[CreateCommunity] Error message:", (res.err as any).message);
       toast(I18NextService.i18n.t(res.err.name), "danger");
       this.setState({ loading: false });
     } else {
+      console.warn("[CreateCommunity] Unexpected response state:", res.state, res);
       this.setState({ loading: false });
     }
   }

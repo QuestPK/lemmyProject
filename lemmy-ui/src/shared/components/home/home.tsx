@@ -128,6 +128,7 @@ interface HomeState {
   siteRes: GetSiteResponse;
   isIsomorphic: boolean;
   currentView: "home" | "popular" | "explore" | "create_post" | "create_community";
+  createCommunityLoading: boolean;
 }
 
 interface HomeProps {
@@ -264,6 +265,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
     subscribedCollapsed: false,
     isIsomorphic: false,
     currentView: "home",
+    createCommunityLoading: false,
   };
 
   loadingSettled(): boolean {
@@ -482,8 +484,9 @@ export class Home extends Component<HomeRouteProps, HomeState> {
                   <CommunityForm
                     allLanguages={this.state.siteRes.all_languages}
                     siteLanguages={this.state.siteRes.discussion_languages}
-                    loading={false}
+                    loading={this.state.createCommunityLoading}
                     onUpsertCommunity={form => {
+                      this.setState({ createCommunityLoading: true });
                       HttpService.client
                         .createCommunity(form as CreateCommunity)
                         .then(res => {
@@ -491,6 +494,14 @@ export class Home extends Component<HomeRouteProps, HomeState> {
                             this.props.history.push(
                               `/c/${res.data.community_view.community.name}`,
                             );
+                          } else if (res.state === "failed") {
+                            this.setState({ createCommunityLoading: false });
+                            const errMsg = res.err?.message ?? "";
+                            if (errMsg.includes("language_not_allowed")) {
+                              toast(I18NextService.i18n.t("community_created_language_not_saved"), "warning");
+                            } else {
+                              toast(errMsg || I18NextService.i18n.t("something_went_wrong"), "danger");
+                            }
                           }
                         });
                     }}

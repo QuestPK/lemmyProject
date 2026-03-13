@@ -30,6 +30,7 @@ import { getHttpBaseInternal } from "../../utils/env";
 import { RouteComponentProps } from "inferno-router/dist/Route";
 import { IRoutePropsWithFetch } from "../../routes";
 import { isBrowser } from "@utils/browser";
+import { LoginReset } from "../home/login-reset";
 
 enum RegistrationState {
   Unread,
@@ -355,3 +356,7 @@ export class RegistrationApplications extends Component<
     });
   }
 }
+
+
+
+
