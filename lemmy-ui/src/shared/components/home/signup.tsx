@@ -155,21 +155,20 @@ export class Signup extends Component<
           </div>
         )}
 
+        <div className="mb-3">
+          <div className="mt-2 alert alert-warning" role="alert">
+            <Icon icon="alert-triangle" classes="icon-inline me-2" />
+            {I18NextService.i18n.t("fill_out_application")}
+          </div>
+        </div>
+
         <div className="mb-3 row">
-
-            <div className="mt-2 alert alert-warning" role="alert">
-                  <Icon icon="alert-triangle" classes="icon-inline me-2" />
-                  {I18NextService.i18n.t("fill_out_application")}
-                </div>
-
-
           <label
             className="col-sm-3 col-form-label"
             htmlFor="register-username"
           >
             {I18NextService.i18n.t("username")}
           </label>
-
           <div className="col-sm-9">
             <input
               type="text"
@@ -361,7 +360,7 @@ export class Signup extends Component<
           onInput={linkEvent(this, this.handleHoneyPotChange)}
         />
         <div className="mb-3 row">
-          <div className="col-sm-9">
+          <div className="offset-sm-3 col-sm-9">
             <button type="submit" className="btn btn-secondary">
               {this.state.registerRes.state === "loading" ? (
                 <Spinner />

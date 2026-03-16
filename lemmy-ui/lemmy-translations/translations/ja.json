@@ -118,6 +118,7 @@
   "logout": "ログアウト",
   "login_sign_up": "ログイン / 新規登録",
   "login": "ログイン",
+  "login_to_join_discussion": "ディスカッションに参加するにはログインしてください",
   "sign_up": "新規登録",
   "notifications_error": "お使いのブラウザーではデスクトップ通知が利用不可能です。FirefoxかChromeのブラウザーでお試しください。",
   "unread_messages": "{{formattedCount}}件の未読のメッセージ",
