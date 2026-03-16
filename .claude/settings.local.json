@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -i \"login\\\\|log in\\\\|must_login\" /c/Haadiya-Quest/lemmyProject/lemmy-ui/lemmy-translations/translations/ja.json | head -10\ngrep -i \"login\\\\|log in\\\\|must_login\" /c/Haadiya-Quest/lemmyProject/lemmy-ui/lemmy-translations/translations/ko.json | head -10\ngrep -i \"login\\\\|log in\\\\|must_login\" /c/Haadiya-Quest/lemmyProject/lemmy-ui/lemmy-translations/translations/zh.json | head -10)"
+    ]
+  }
+}

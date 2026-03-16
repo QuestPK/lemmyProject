@@ -204,12 +204,12 @@ export class Login extends Component<LoginRouteProps, State> {
           <h4 className="h4 mb-4 poppins-bold">{I18NextService.i18n.t("login")}</h4>
           <div className="mb-3 row">
             <label
-              className="col-sm-2 col-form-label"
+              className="col-sm-3 col-form-label"
               htmlFor="login-email-or-username"
             >
               {I18NextService.i18n.t("email_or_username")}
             </label>
-            <div className="col-sm-10">
+            <div className="col-sm-9">
               <input
                 type="text"
                 className="form-control"
@@ -232,7 +232,7 @@ export class Login extends Component<LoginRouteProps, State> {
             />
           </div>
           <div className="mb-3 row">
-            <div className="col-sm-10">
+            <div className="offset-sm-3 col-sm-9">
               <button type="submit" className="btn btn-secondary">
                 {this.state.loginRes.state === "loading" ? (
                   <Spinner />

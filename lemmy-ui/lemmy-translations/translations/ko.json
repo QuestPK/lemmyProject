@@ -152,6 +152,7 @@
     "message_sent": "메시지를 보냈습니다",
     "login_sign_up": "로그인 / 가입",
     "login": "로그인",
+    "login_to_join_discussion": "토론에 참여하려면 로그인하세요",
     "sign_up": "가입",
     "notifications_error": "브라우저에서 데스크톱 알림을 사용할 수 없습니다. Firefox 또는 Chrome을 사용해보세요.",
     "unread_messages": "읽지않은 메시지 {{formattedCount}}개가 있습니다",
