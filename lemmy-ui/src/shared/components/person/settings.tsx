@@ -588,8 +588,6 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
           show={this.state.unblockPersonModal.show}
           onYes={() => this.handleUnblockPerson(this)}
           onNo={() => this.hideUnblockPersonModal(this)}
-          onYes={() => this.handleUnblockPerson(this)}
-          onNo={() => this.hideUnblockPersonModal(this)}
           message={"Unblock user?"}
           loadingMessage={I18NextService.i18n.t("unblocking")}
         />
@@ -643,6 +641,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
           show={this.state.unblockCommunityModal.show}
           onYes={() => this.handleUnblockCommunity(this)}
           onNo={() => this.hideUnblockCommunityModal(this)}
+
           message={"Unblock community?"}
           loadingMessage={I18NextService.i18n.t("unblocking")}
         />
