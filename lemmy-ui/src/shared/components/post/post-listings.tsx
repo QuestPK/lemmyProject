@@ -114,6 +114,11 @@ export class PostListings extends Component<PostListingsProps, any> {
           ))
         ) : (
           <>
+            <div className="alert alert-info" role="alert">
+              {I18NextService.i18n.t(
+                "content_filtered_by_language_preferences",
+              )}
+            </div>
             <div>{I18NextService.i18n.t("no_posts")}</div>
             {this.props.showCommunity && (
               <T i18nKey="subscribe_to_communities">

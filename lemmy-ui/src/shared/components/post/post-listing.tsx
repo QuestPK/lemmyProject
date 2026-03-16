@@ -1,5 +1,10 @@
 import { myAuth, setIsoData } from "@utils/app";
-import { canShare, share } from "@utils/browser";
+import {
+  canShare,
+  share,
+  SupportedTranslateLanguage,
+  translateTextWithGoogle,
+} from "@utils/browser";
 import { getExternalHost, getHttpBase } from "@utils/env";
 import { futureDaysToUnixTime, hostname } from "@utils/helpers";
 import { isImage, isVideo } from "@utils/media";
@@ -64,6 +69,8 @@ type PostListingState = {
   showAdvanced: boolean;
   showBody: boolean;
   loading: boolean;
+  translatedName?: string;
+  translatedBody?: string;
 };
 
 interface PostListingProps {
@@ -140,6 +147,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
     this.handlePurgePerson = this.handlePurgePerson.bind(this);
     this.handlePurgePost = this.handlePurgePost.bind(this);
     this.handleHidePost = this.handleHidePost.bind(this);
+    this.handleTranslatePost = this.handleTranslatePost.bind(this);
   }
 
   unlisten = () => {};
@@ -211,7 +219,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
   }
 
   body() {
-    const body = this.postView.post.body;
+    const body = this.displayPostBody;
     return body ? (
       <article id="postContent" className="col-12 card my-2 p-2">
         {this.state.viewSource ? (
@@ -229,7 +237,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
   }
 
   bodyPreview() {
-    const body = this.postView.post.body;
+    const body = this.displayPostBody;
     if (!body || !this.props.showBodyPreview) return <></>;
     const snippet = body.length > 300 ? body.slice(0, 300) + "…" : body;
     return (
@@ -473,6 +481,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
 
   get postLink() {
     const post = this.postView.post;
+    const displayName = this.displayPostName;
     return (
       <Link
         className={`d-inline ${
@@ -483,16 +492,14 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
         to={`/post/${post.id}`}
         title={I18NextService.i18n.t("comments")}
       >
-        <span
-          className="d-inline"
-          dangerouslySetInnerHTML={mdToHtmlInline(post.name)}
-        />
+        <span className="d-inline" dangerouslySetInnerHTML={mdToHtmlInline(displayName)} />
       </Link>
     );
   }
 
   postTitleLine() {
     const post = this.postView.post;
+    const displayName = this.displayPostName;
     const url = post.url;
 
     return (
@@ -509,7 +516,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
                 href={url}
                 title={url}
                 rel={relTags}
-                dangerouslySetInnerHTML={mdToHtmlInline(post.name)}
+                dangerouslySetInnerHTML={mdToHtmlInline(displayName)}
               ></a>
             ) : (
               this.postLink
@@ -715,6 +722,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
             onPurgeContent={this.handlePurgePost}
             onAppointAdmin={this.handleAppointAdmin}
             onHidePost={this.handleHidePost}
+            onTranslate={this.handleTranslatePost}
           />
         )}
       </div>
@@ -991,6 +999,14 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
     return this.props.showBody || this.state.showBody;
   }
 
+  get displayPostName(): string {
+    return this.state.translatedName ?? this.postView.post.name;
+  }
+
+  get displayPostBody(): string | undefined {
+    return this.state.translatedBody ?? this.postView.post.body;
+  }
+
   handleRemove(reason: string) {
     return this.props.onRemovePost({
       post_id: this.postView.post.id,
@@ -1136,6 +1152,21 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
 
   handleShowBody(i: PostListing) {
     i.setState({ showBody: !i.state.showBody });
+  }
+
+  async handleTranslatePost(language: SupportedTranslateLanguage) {
+    const { name, body } = this.postView.post;
+
+    try {
+      const [translatedName, translatedBody] = await Promise.all([
+        translateTextWithGoogle(name, language),
+        body ? translateTextWithGoogle(body, language) : Promise.resolve(undefined),
+      ]);
+
+      this.setState({ translatedName, translatedBody });
+    } catch {
+      toast(I18NextService.i18n.t("something_went_wrong"), "danger");
+    }
   }
 
   get pointsTippy(): string {

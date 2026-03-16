@@ -69,8 +69,10 @@ import TotpModal from "../common/modal/totp-modal";
 import ConfirmationModal from "../common/modal/confirmation-modal";
 import { LoadingEllipses } from "../common/loading-ellipses";
 import {
+  getShowTranslateButtonPreference,
   isBrowser,
   refreshTheme,
+  setShowTranslateButtonPreference,
   setThemeOverride,
   snapToTop,
 } from "../../utils/browser";
@@ -146,6 +148,7 @@ interface SettingsState {
   unblockPersonModal: { show: boolean; recipientId?: number };
   unblockCommunityModal: { show: boolean; communityId?: number };
   unblockInstanceModal: { show: boolean; instanceId?: number };
+  showTranslateButton: boolean;
 }
 
 type FilterType = "user" | "community" | "instance";
@@ -251,6 +254,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
     unblockPersonModal: { show: false },
     unblockCommunityModal: { show: false },
     unblockInstanceModal: { show: false },
+    showTranslateButton: getShowTranslateButtonPreference(),
   };
 
   constructor(props: any, context: any) {
@@ -277,6 +281,8 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
     this.handleToggle2fa = this.handleToggle2fa.bind(this);
     this.handleEnable2fa = this.handleEnable2fa.bind(this);
     this.handleDisable2fa = this.handleDisable2fa.bind(this);
+    this.handleShowTranslateButtonChange =
+      this.handleShowTranslateButtonChange.bind(this);
 
     const mui = UserService.Instance.myUserInfo;
     if (mui) {
@@ -1165,6 +1171,26 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
             </div>
           </div>
           <div className="input-group mb-3">
+            <div className="form-check">
+              <input
+                className="form-check-input"
+                id="user-show-translate-button"
+                type="checkbox"
+                checked={this.state.showTranslateButton}
+                onChange={linkEvent(this, this.handleShowTranslateButtonChange)}
+              />
+              <label
+                className="form-check-label"
+                htmlFor="user-show-translate-button"
+              >
+                {I18NextService.i18n.t("show_translate_button")}
+              </label>
+              <div className="form-text">
+                {I18NextService.i18n.t("show_translate_button_description")}
+              </div>
+            </div>
+          </div>
+          <div className="input-group mb-3">
             <button type="submit" className="btn d-block btn-secondary me-4">
               {this.state.saveRes.state === "loading" ? (
                 <Spinner />
@@ -1562,6 +1588,12 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
         (s.saveUserSettingsForm.open_links_in_new_tab = event.target.checked), s
       ),
     );
+  }
+
+  handleShowTranslateButtonChange(i: Settings, event: any) {
+    const show = event.target.checked;
+    setShowTranslateButtonPreference(show);
+    i.setState({ showTranslateButton: show });
   }
 
   handleShowScoresChange(i: Settings, event: any) {

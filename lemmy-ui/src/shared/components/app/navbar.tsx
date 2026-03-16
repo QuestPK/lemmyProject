@@ -134,10 +134,9 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
           </NavLink>
           {/* Centered search bar - desktop only, hidden on search page */}
           {this.currentLocation !== "/search" && (
-            <div className="d-none d-md-block navbar-search-center-wrapper">
+            <div className="d-none d-lg-block navbar-search-center-wrapper">
               <form
                 className="navbar-search-form d-flex align-items-center"
-                style={{ "width": "480px" }}
                 onSubmit={this.handleNavSearchSubmit}
               >
                 <div className="navbar-search-bar d-flex align-items-center w-100 rounded-pill px-3 py-1">
@@ -241,17 +240,7 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
           >
             <ul id="navbarLinks" className="me-auto navbar-nav">
               {/* Mobile-only: search, communities, create post, create community */}
-              <li className="nav-item d-md-none">
-                <NavLink
-                  to="/search"
-                  className="nav-link"
-                  activeClassName="active"
-                  title={I18NextService.i18n.t("search")}
-                  onMouseUp={linkEvent(this, handleCollapseClick)}
-                >
-                  {I18NextService.i18n.t("search")}
-                </NavLink>
-              </li>
+
               <li className="nav-item d-md-none">
                 <NavLink
                   to="/communities"
@@ -313,6 +302,9 @@ export class Navbar extends Component<NavbarProps, NavbarState> {
                   aria-label="Toggle theme"
                 >
                   <Icon icon={this.state.themeMode === "dark" ? "sun" : "moon"} />
+                  <span className="d-inline ms-1 d-md-none ms-md-0">
+                    {I18NextService.i18n.t("toggle_theme")}
+                  </span>
                 </button>
               </li>
               <li id="navSearch" className="nav-item">

@@ -1,4 +1,8 @@
 import { colorList, getCommentParentId } from "@utils/app";
+import {
+  SupportedTranslateLanguage,
+  translateTextWithGoogle,
+} from "@utils/browser";
 import { futureDaysToUnixTime, numToSI } from "@utils/helpers";
 import classNames from "classnames";
 import { isBefore, parseISO, subMinutes } from "date-fns";
@@ -55,6 +59,7 @@ import { BanUpdateForm } from "../common/modal/mod-action-form-modal";
 import CommentActionDropdown from "../common/content-actions/comment-action-dropdown";
 import { RequestState } from "../../services/HttpService";
 import { VoteDisplay } from "../common/vote-display";
+import { toast } from "../../toast";
 
 type CommentNodeState = {
   showReply: boolean;
@@ -67,6 +72,7 @@ type CommentNodeState = {
   downvoteLoading: boolean;
   readLoading: boolean;
   fetchChildrenLoading: boolean;
+  translatedCommentContent?: string;
 };
 
 interface CommentNodeProps {
@@ -154,6 +160,7 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
     this.handlePurgePerson = this.handlePurgePerson.bind(this);
     this.handlePurgeComment = this.handlePurgeComment.bind(this);
     this.handleTransferCommunity = this.handleTransferCommunity.bind(this);
+    this.handleTranslateComment = this.handleTranslateComment.bind(this);
   }
 
   get commentView(): CommentNodeView {
@@ -372,6 +379,7 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
                           onPurgeContent={this.handlePurgeComment}
                           onBanFromSite={this.handleBanFromSite}
                           onAppointAdmin={this.handleAppointAdmin}
+                          onTranslate={this.handleTranslateComment}
                         />
                       </>
                     )}
@@ -527,7 +535,7 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
       ? `*${I18NextService.i18n.t("removed")}*`
       : comment.deleted
         ? `*${I18NextService.i18n.t("deleted")}*`
-        : comment.content;
+        : this.state.translatedCommentContent ?? comment.content;
   }
 
   handleReplyClick() {
@@ -732,6 +740,18 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
       community_id: this.commentView.community.id,
       person_id: this.commentView.creator.id,
     });
+  }
+
+  async handleTranslateComment(language: SupportedTranslateLanguage) {
+    try {
+      const translatedCommentContent = await translateTextWithGoogle(
+        this.commentView.comment.content,
+        language,
+      );
+      this.setState({ translatedCommentContent });
+    } catch {
+      toast(I18NextService.i18n.t("something_went_wrong"), "danger");
+    }
   }
 
   handleFetchChildren(i: CommentNode) {

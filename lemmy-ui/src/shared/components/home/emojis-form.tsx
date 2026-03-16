@@ -141,7 +141,7 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
                 <th className="text-right d-lg-table-cell">
                   {I18NextService.i18n.t("column_keywords")}
                 </th>
-                <th style="width:121px"></th>
+                <th className="emoji-actions-col"></th>
               </tr>
             </thead>
             <tbody>
@@ -165,7 +165,6 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
                       )}
                       {cv.image_url.length === 0 && (
                         <label
-                          // TODO: Fix this linting violation
                           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
                           tabIndex={0}
                           className="btn btn-sm btn-secondary pointer"
@@ -252,8 +251,8 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
                         )}
                       />
                     </td>
-                    <td>
-                      <div>
+                    <td className="emoji-actions-cell">
+                      <div className="emoji-actions-wrap">
                         <span title={this.getEditTooltip(cv)}>
                           <button
                             className={

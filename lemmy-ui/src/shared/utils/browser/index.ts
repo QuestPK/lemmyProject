@@ -1,6 +1,13 @@
 import canShare from "./can-share";
 import clearAuthCookie from "./clear-auth-cookie";
 import dataBsTheme from "./data-bs-theme";
+import {
+  getShowTranslateButtonPreference,
+  setShowTranslateButtonPreference,
+  supportedTranslateLanguages,
+  translateTextWithGoogle,
+  type SupportedTranslateLanguage,
+} from "./google-translate";
 import isBrowser from "./is-browser";
 import isDark from "./is-dark";
 import nextUserAction from "./next-user-action";
@@ -15,13 +22,18 @@ export {
   canShare,
   clearAuthCookie,
   dataBsTheme,
+  getShowTranslateButtonPreference,
   isBrowser,
   isDark,
   nextUserAction,
   platform,
   refreshTheme,
   setAuthCookie,
+  setShowTranslateButtonPreference,
+  supportedTranslateLanguages,
   setThemeOverride,
   share,
   snapToTop,
+  translateTextWithGoogle,
+  SupportedTranslateLanguage,
 };

@@ -22,6 +22,23 @@ import ModActionFormModal, {
 import { BanType, CommentNodeView, PurgeType } from "../../../interfaces";
 import { getApubName, hostname } from "@utils/helpers";
 import { tippyMixin } from "../../mixins/tippy-mixin";
+import {
+  getShowTranslateButtonPreference,
+  supportedTranslateLanguages,
+  SupportedTranslateLanguage,
+} from "@utils/browser";
+import DisplayModal from "../modal/display-modal";
+
+const translateLanguageDisplayNames: Record<
+  SupportedTranslateLanguage,
+  string
+> = {
+  en: "English",
+  id: "Bahasa Indonesia",
+  ja: "日本語",
+  ko: "한국어",
+  zh: "中文",
+};
 
 interface ContentActionDropdownPropsBase {
   onSave: () => Promise<void>;
@@ -39,6 +56,7 @@ interface ContentActionDropdownPropsBase {
   onAppointAdmin: () => Promise<void>;
   moderators?: CommunityModeratorView[];
   admins?: PersonView[];
+  onTranslate: (language: SupportedTranslateLanguage) => Promise<void>;
 }
 
 export type ContentCommentProps = {
@@ -68,7 +86,8 @@ type DialogType =
   | "TransferCommunityDialog"
   | "AppointModDialog"
   | "AppointAdminDialog"
-  | "ViewVotesDialog";
+  | "ViewVotesDialog"
+  | "TranslateDialog";
 
 type ActionTypeState = {
   banType?: BanType;
@@ -85,10 +104,16 @@ type RenderState = {
 
 type DropdownState = { dropdownOpenedOnce: boolean };
 
+type TranslateState = {
+  translateLanguage: SupportedTranslateLanguage;
+  translateLoading: boolean;
+};
+
 type ContentActionDropdownState = ActionTypeState &
   ShowState &
   RenderState &
-  DropdownState;
+  DropdownState &
+  TranslateState;
 
 @tippyMixin
 export default class ContentActionDropdown extends Component<
@@ -104,6 +129,7 @@ export default class ContentActionDropdown extends Component<
     showReportDialog: false,
     showTransferCommunityDialog: false,
     showViewVotesDialog: false,
+    showTranslateDialog: false,
     renderAppointAdminDialog: false,
     renderAppointModDialog: false,
     renderBanDialog: false,
@@ -112,7 +138,10 @@ export default class ContentActionDropdown extends Component<
     renderReportDialog: false,
     renderTransferCommunityDialog: false,
     renderViewVotesDialog: false,
+    renderTranslateDialog: false,
     dropdownOpenedOnce: false,
+    translateLanguage: "en",
+    translateLoading: false,
   };
 
   constructor(props: ContentActionDropdownProps, context: any) {
@@ -134,6 +163,10 @@ export default class ContentActionDropdown extends Component<
     this.toggleViewVotesShow = this.toggleViewVotesShow.bind(this);
     this.wrapHandler = this.wrapHandler.bind(this);
     this.handleDropdownToggleClick = this.handleDropdownToggleClick.bind(this);
+    this.toggleTranslateShow = this.toggleTranslateShow.bind(this);
+    this.handleTranslateLanguageChange =
+      this.handleTranslateLanguageChange.bind(this);
+    this.handleTranslateSubmit = this.handleTranslateSubmit.bind(this);
   }
 
   render() {
@@ -388,6 +421,16 @@ export default class ContentActionDropdown extends Component<
                     {modHistoryItemTranslation}
                   </Link>
                 </li>
+                {getShowTranslateButtonPreference() && (
+                  <li>
+                    <ActionButton
+                      icon="globe"
+                      label={I18NextService.i18n.t("translate")}
+                      onClick={this.toggleTranslateShow}
+                      noLoading
+                    />
+                  </li>
+                )}
                 {(this.canMod || this.canAdmin) && (
                   <li>
                     <ActionButton
@@ -560,6 +603,7 @@ export default class ContentActionDropdown extends Component<
       showAppointModDialog: false,
       showAppointAdminDialog: false,
       showViewVotesDialog: false,
+      showTranslateDialog: false,
       [showKey]: !this.state[showKey],
       [renderKey]: true, // for fade out just keep rendering after show becomes false
       ...stateOverride,
@@ -576,6 +620,7 @@ export default class ContentActionDropdown extends Component<
       showAppointModDialog: false,
       showTransferCommunityDialog: false,
       showViewVotesDialog: false,
+      showTranslateDialog: false,
     });
   }
 
@@ -628,6 +673,25 @@ export default class ContentActionDropdown extends Component<
     this.toggleModDialogShow("ViewVotesDialog");
   }
 
+  toggleTranslateShow() {
+    this.toggleModDialogShow("TranslateDialog");
+  }
+
+  handleTranslateLanguageChange(event: Event) {
+    const value = (event.target as HTMLSelectElement)
+      .value as SupportedTranslateLanguage;
+    if (supportedTranslateLanguages.includes(value)) {
+      this.setState({ translateLanguage: value });
+    }
+  }
+
+  async handleTranslateSubmit() {
+    this.setState({ translateLoading: true });
+    await this.props.onTranslate(this.state.translateLanguage);
+    this.setState({ translateLoading: false });
+    this.hideAllDialogs();
+  }
+
   get moderationDialogs() {
     const {
       showBanDialog,
@@ -648,6 +712,10 @@ export default class ContentActionDropdown extends Component<
       renderAppointModDialog,
       renderAppointAdminDialog,
       renderViewVotesDialog,
+      showTranslateDialog,
+      renderTranslateDialog,
+      translateLanguage,
+      translateLoading,
     } = this.state;
     const {
       removed,
@@ -792,6 +860,50 @@ export default class ContentActionDropdown extends Component<
             onCancel={this.hideAllDialogs}
           />
         )}
+        {renderTranslateDialog && (
+          <DisplayModal
+            show={showTranslateDialog}
+            onClose={this.hideAllDialogs}
+            title={I18NextService.i18n.t("translate")}
+          >
+            <div className="mb-3">
+              <label className="form-label" htmlFor="translate-language-select">
+                {I18NextService.i18n.t("translate_select_language")}
+              </label>
+              <select
+                id="translate-language-select"
+                className="form-select"
+                value={translateLanguage}
+                onChange={this.handleTranslateLanguageChange}
+                disabled={translateLoading}
+              >
+                {supportedTranslateLanguages.map(language => (
+                  <option key={language} value={language}>
+                    {translateLanguageDisplayNames[language]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="d-flex gap-2">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={this.handleTranslateSubmit}
+                disabled={translateLoading}
+              >
+                {translateLoading ? I18NextService.i18n.t("loading") : I18NextService.i18n.t("translate")}
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline-secondary"
+                onClick={this.hideAllDialogs}
+                disabled={translateLoading}
+              >
+                {I18NextService.i18n.t("cancel")}
+              </button>
+            </div>
+          </DisplayModal>
+        )}
       </>
     );
   }
@@ -890,4 +1002,5 @@ export default class ContentActionDropdown extends Component<
       this.hideAllDialogs();
     };
   }
+
 }
