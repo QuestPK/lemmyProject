@@ -6,7 +6,7 @@ import { LoadingEllipses } from "../loading-ellipses";
 import { modalMixin } from "../../mixins/modal-mixin";
 
 interface ConfirmationModalProps {
-  onYes: () => Promise<void>;
+  onYes: (event?: any) => Promise<void>;
   onNo: () => void;
   message: string;
   loadingMessage: string;
@@ -19,7 +19,7 @@ interface ConfirmationModalState {
 
 async function handleYes(i: ConfirmationModal) {
   i.setState({ loading: true });
-  await i.props.onYes();
+  await i.props.onYes?.({ type: "confirm-yes" });
   i.setState({ loading: false });
 }
 

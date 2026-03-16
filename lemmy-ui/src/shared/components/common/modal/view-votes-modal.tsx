@@ -100,16 +100,30 @@ export default class ViewVotesModal extends Component<
 
   async componentWillMount() {
     if (this.props.show && isBrowser()) {
-      await this.refetch();
+      await this.refetch(this.state.page);
     }
   }
 
   async componentWillReceiveProps({ show: nextShow }: ViewVotesModalProps) {
     if (nextShow !== this.props.show) {
       if (nextShow) {
-        await this.refetch();
+        await this.refetch(this.state.page);
       }
     }
+  }
+
+  get nextDisabled(): boolean {
+    if (this.props.type === "post") {
+      return (
+        this.state.postLikesRes.state !== "success" ||
+        this.state.postLikesRes.data.post_likes.length < fetchLimit
+      );
+    }
+
+    return (
+      this.state.commentLikesRes.state !== "success" ||
+      this.state.commentLikesRes.data.comment_likes.length < fetchLimit
+    );
   }
 
   render() {
@@ -142,7 +156,7 @@ export default class ViewVotesModal extends Component<
               <Paginator
                 page={this.state.page}
                 onChange={this.handlePageChange}
-                nextDisabled={false}
+                nextDisabled={this.nextDisabled}
               />
             </div>
           </div>
@@ -192,11 +206,10 @@ export default class ViewVotesModal extends Component<
 
   async handlePageChange(page: number) {
     this.setState({ page });
-    await this.refetch();
+    await this.refetch(page);
   }
 
-  async refetch() {
-    const page = this.state.page;
+  async refetch(page: number) {
     const limit = fetchLimit;
 
     if (this.props.type === "post") {

@@ -791,6 +791,14 @@ export class Modlog extends Component<ModlogRouteProps, ModlogState> {
     );
   }
 
+  get nextDisabled(): boolean {
+    if (this.state.res.state !== "success") {
+      return true;
+    }
+
+    return buildCombined(this.state.res.data).length < fetchLimit;
+  }
+
   get amAdminOrMod(): boolean {
     const amMod_ =
       this.state.communityRes.state === "success" &&
@@ -950,7 +958,7 @@ export class Modlog extends Component<ModlogRouteProps, ModlogState> {
             <Paginator
               page={page}
               onChange={this.handlePageChange}
-              nextDisabled={false}
+              nextDisabled={this.nextDisabled}
             />
           </div>
         );
