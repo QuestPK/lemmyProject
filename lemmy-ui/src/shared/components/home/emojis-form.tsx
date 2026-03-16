@@ -9,16 +9,16 @@ import {
 } from "lemmy-js-client";
 import { customEmojisLookup } from "../../markdown";
 import { HttpService, I18NextService } from "../../services";
-import { pictrsDeleteToast, toast } from "../../toast";
+import { toast } from "../../toast";
 import { EmojiMart } from "../common/emoji-mart";
 import { Icon, Spinner } from "../common/icon";
 import { Paginator } from "../common/paginator";
 import { tippyMixin } from "../mixins/tippy-mixin";
 
 interface EmojiFormProps {
-  onEdit(form: EditCustomEmoji): void;
-  onCreate(form: CreateCustomEmoji): void;
-  onDelete(form: DeleteCustomEmoji): void;
+  onEdit(form: EditCustomEmoji): Promise<void> | void;
+  onCreate(form: CreateCustomEmoji): Promise<void> | void;
+  onDelete(form: DeleteCustomEmoji): Promise<void> | void;
 }
 
 interface EmojiFormState {
@@ -66,6 +66,36 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
 
     this.handlePageChange = this.handlePageChange.bind(this);
     this.handleEmojiClick = this.handleEmojiClick.bind(this);
+  }
+
+  private mapCustomEmojis(siteRes: GetSiteResponse): CustomEmojiViewForm[] {
+    return siteRes.custom_emojis.map((x, index) => ({
+      id: x.custom_emoji.id,
+      category: x.custom_emoji.category,
+      shortcode: x.custom_emoji.shortcode,
+      image_url: x.custom_emoji.image_url,
+      alt_text: x.custom_emoji.alt_text,
+      keywords: x.keywords.map(x => x.keyword).join(" "),
+      changed: false,
+      page: 1 + Math.floor(index / this.itemsPerPage),
+      loading: false,
+    }));
+  }
+
+  private normalizeShortcode(value: string): string {
+    // Allow only alphanumeric and underscore. Avoid ":name:" becoming "::name::".
+    return value.replace(/[^A-Za-z0-9_]/g, "");
+  }
+
+  private async syncCustomEmojisFromServer() {
+    const siteRes = await HttpService.client.getSite();
+    if (siteRes.state === "success") {
+      this.setState(prev => ({
+        siteRes: siteRes.data,
+        customEmojis: this.mapCustomEmojis(siteRes.data),
+        page: Math.max(1, Math.min(prev.page, Math.ceil(siteRes.data.custom_emojis.length / this.itemsPerPage) || 1)),
+      }));
+    }
   }
   render() {
     return (
@@ -284,6 +314,7 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
   }
 
   canEdit(cv: CustomEmojiViewForm) {
+    const validShortCode = /^[A-Za-z0-9_]+$/.test(cv.shortcode);
     const noEmptyFields =
       cv.alt_text.length > 0 &&
       cv.category.length > 0 &&
@@ -293,7 +324,13 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
       this.state.customEmojis.filter(
         x => x.shortcode === cv.shortcode && x.id !== cv.id,
       ).length === 0;
-    return noEmptyFields && noDuplicateShortCodes && !cv.loading && cv.changed;
+    return (
+      noEmptyFields &&
+      validShortCode &&
+      noDuplicateShortCodes &&
+      !cv.loading &&
+      cv.changed
+    );
   }
 
   getEditTooltip(cv: CustomEmojiViewForm) {
@@ -343,7 +380,7 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
       (props.form.state.page - 1) * props.form.itemsPerPage + props.index;
     const item = {
       ...props.form.state.customEmojis[pagedIndex],
-      shortcode: event.target.value,
+      shortcode: props.form.normalizeShortcode(event.target.value),
       changed: true,
     };
     custom_emojis[Number(pagedIndex)] = item;
@@ -415,16 +452,23 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
     props.form.setState({ customEmojis: custom_emojis });
   }
 
-  handleDeleteEmojiClick(d: {
+  async handleDeleteEmojiClick(d: {
     i: EmojiForm;
     index: number;
     cv: CustomEmojiViewForm;
   }) {
     const pagedIndex = (d.i.state.page - 1) * d.i.itemsPerPage + d.index;
     if (d.cv.id !== 0) {
-      d.i.props.onDelete({
+      d.i.setState(prev => ({
+        customEmojis: prev.customEmojis.map((ce, i) =>
+          i === pagedIndex ? { ...ce, loading: true } : ce,
+        ),
+      }));
+      await d.i.props.onDelete({
         id: d.cv.id,
       });
+      toast(I18NextService.i18n.t("saved"));
+      await d.i.syncCustomEmojisFromServer();
     } else {
       const custom_emojis = [...d.i.state.customEmojis];
       custom_emojis.splice(Number(pagedIndex), 1);
@@ -432,28 +476,42 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
     }
   }
 
-  handleEditEmojiClick(d: { i: EmojiForm; cv: CustomEmojiViewForm }) {
+  async handleEditEmojiClick(d: { i: EmojiForm; cv: CustomEmojiViewForm }) {
     const keywords = d.cv.keywords
       .split(" ")
       .filter(x => x.length > 0) as string[];
     const uniqueKeywords = Array.from(new Set(keywords));
+    const rowIndex = d.i.state.customEmojis.findIndex(x => x === d.cv);
+
+    if (rowIndex >= 0) {
+      d.i.setState(prev => ({
+        customEmojis: prev.customEmojis.map((ce, i) =>
+          i === rowIndex ? { ...ce, loading: true } : ce,
+        ),
+      }));
+    }
+
     if (d.cv.id !== 0) {
-      d.i.props.onEdit({
+      await d.i.props.onEdit({
         id: d.cv.id,
         category: d.cv.category,
         image_url: d.cv.image_url,
         alt_text: d.cv.alt_text,
         keywords: uniqueKeywords,
       });
+      toast(I18NextService.i18n.t("saved"));
     } else {
-      d.i.props.onCreate({
+      await d.i.props.onCreate({
         category: d.cv.category,
         shortcode: d.cv.shortcode,
         image_url: d.cv.image_url,
         alt_text: d.cv.alt_text,
         keywords: uniqueKeywords,
       });
+      toast(I18NextService.i18n.t("saved"));
     }
+
+    await d.i.syncCustomEmojisFromServer();
   }
 
   handleAddEmojiClick(form: EmojiForm, event: any) {
@@ -503,7 +561,7 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
     HttpService.client.uploadImage({ image: file }).then(res => {
       if (res.state === "success") {
         if (res.data.msg === "ok") {
-          pictrsDeleteToast(file.name, res.data.delete_url as string);
+          toast(I18NextService.i18n.t("saved"));
           form.handleEmojiImageUrlChange(
             { form: form, index: index, overrideValue: res.data.url as string },
             event,
@@ -524,6 +582,9 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
     return {
       data: { categories: [], emojis: [], aliases: [] },
       maxFrequentRows: 0,
+      skinTonePosition: "none",
+      previewPosition: "bottom",
+      perLine: 12,
       dynamicWidth: true,
     };
   }

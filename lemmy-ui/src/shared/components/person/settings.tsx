@@ -586,8 +586,8 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
         </ul>
         <ConfirmationModal
           show={this.state.unblockPersonModal.show}
-          onYes={linkEvent(this, this.handleUnblockPerson)}
-          onNo={linkEvent(this, this.hideUnblockPersonModal)}
+          onYes={() => this.handleUnblockPerson(this)}
+          onNo={() => this.hideUnblockPersonModal(this)}
           message={"Unblock user?"}
           loadingMessage={I18NextService.i18n.t("unblocking")}
         />
@@ -639,8 +639,9 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
         </ul>
         <ConfirmationModal
           show={this.state.unblockCommunityModal.show}
-          onYes={linkEvent(this, this.handleUnblockCommunity)}
-          onNo={linkEvent(this, this.hideUnblockCommunityModal)}
+          onYes={() => this.handleUnblockCommunity(this)}
+          onNo={() => this.hideUnblockCommunityModal(this)}
+
           message={"Unblock community?"}
           loadingMessage={I18NextService.i18n.t("unblocking")}
         />
@@ -689,8 +690,8 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
         </ul>
         <ConfirmationModal
           show={this.state.unblockInstanceModal.show}
-          onYes={linkEvent(this, this.handleUnblockInstance)}
-          onNo={linkEvent(this, this.hideUnblockInstanceModal)}
+          onYes={() => this.handleUnblockInstance(this)}
+          onNo={() => this.hideUnblockInstanceModal(this)}
           message={I18NextService.i18n.t("unblock_instance_confirm")}
           loadingMessage={I18NextService.i18n.t("unblocking")}
         />

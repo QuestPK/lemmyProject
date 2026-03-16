@@ -269,6 +269,22 @@ export function updateEmojiDataModel(custom_emoji_view: CustomEmojiView) {
     keywords: custom_emoji_view.keywords.map(x => x.keyword),
     skins: [{ src: custom_emoji_view.custom_emoji.image_url }],
   };
+
+  // If category (or shortcode metadata) changed, remove old instances first so
+  // the emoji doesn't appear in multiple categories until full refresh.
+  for (const category of customEmojis) {
+    category.emojis = category.emojis.filter(
+      e => e.id !== custom_emoji_view.custom_emoji.shortcode,
+    );
+  }
+
+  // Drop categories that became empty after moving an emoji.
+  for (let i = customEmojis.length - 1; i >= 0; i--) {
+    if (customEmojis[i].emojis.length === 0) {
+      customEmojis.splice(i, 1);
+    }
+  }
+
   const categoryIndex = customEmojis.findIndex(
     x => x.id === custom_emoji_view.custom_emoji.category,
   );
@@ -306,12 +322,20 @@ export function removeFromEmojiDataModel(id: number) {
   const categoryIndex = customEmojis.findIndex(
     x => x.id === view?.custom_emoji.category,
   );
+  if (categoryIndex === -1) return;
+
   const emojiIndex = customEmojis[categoryIndex].emojis.findIndex(
     x => x.id === view?.custom_emoji.shortcode,
   );
-  customEmojis[categoryIndex].emojis = customEmojis[
-    categoryIndex
-  ].emojis.splice(emojiIndex, 1);
+  if (emojiIndex === -1) return;
+
+  customEmojis[categoryIndex].emojis = customEmojis[categoryIndex].emojis.filter(
+    (_, idx) => idx !== emojiIndex,
+  );
+
+  if (customEmojis[categoryIndex].emojis.length === 0) {
+    customEmojis.splice(categoryIndex, 1);
+  }
 
   customEmojisLookup.delete(view?.custom_emoji.shortcode);
 }
@@ -320,10 +344,32 @@ export function getEmojiMart(
   onEmojiSelect: (e: any) => void,
   customPickerOptions: any = {},
 ) {
+  // Guard against malformed runtime entries causing picker crashes.
+  const safeCustom = customEmojis
+    .map(category => ({
+      ...category,
+      emojis: (category.emojis ?? []).filter(
+        emoji =>
+          !!emoji &&
+          typeof emoji.id === "string" &&
+          typeof emoji.name === "string" &&
+          Array.isArray(emoji.skins) &&
+          emoji.skins.some(s => !!s && typeof s.src === "string"),
+      ),
+    }))
+    .filter(
+      category =>
+        !!category &&
+        typeof category.id === "string" &&
+        typeof category.name === "string" &&
+        Array.isArray(category.emojis) &&
+        category.emojis.length > 0,
+    );
+
   const pickerOptions = {
     ...customPickerOptions,
     onEmojiSelect: onEmojiSelect,
-    custom: customEmojis,
+    custom: safeCustom,
   };
   return new Picker(pickerOptions);
 }
