@@ -1,5 +1,7 @@
 import { colorList, getCommentParentId } from "@utils/app";
 import {
+  getShowTranslateButtonPreference,
+  supportedTranslateLanguages,
   SupportedTranslateLanguage,
   translateTextWithGoogle,
 } from "@utils/browser";
@@ -57,6 +59,7 @@ import { CommentForm } from "./comment-form";
 import { CommentNodes } from "./comment-nodes";
 import { BanUpdateForm } from "../common/modal/mod-action-form-modal";
 import CommentActionDropdown from "../common/content-actions/comment-action-dropdown";
+import DisplayModal from "../common/modal/display-modal";
 import { RequestState } from "../../services/HttpService";
 import { VoteDisplay } from "../common/vote-display";
 import { toast } from "../../toast";
@@ -73,6 +76,9 @@ type CommentNodeState = {
   readLoading: boolean;
   fetchChildrenLoading: boolean;
   translatedCommentContent?: string;
+  showTranslateModal: boolean;
+  translateLanguage: SupportedTranslateLanguage;
+  translateLoading: boolean;
 };
 
 interface CommentNodeProps {
@@ -117,12 +123,12 @@ interface CommentNodeProps {
   onPurgeComment(form: PurgeComment): Promise<void>;
 }
 
-function handleToggleViewSource(i: CommentNode) {
-  i.setState(({ viewSource, ...restPrev }) => ({
-    viewSource: !viewSource,
-    ...restPrev,
-  }));
-}
+// function handleToggleViewSource(i: CommentNode) {
+//   i.setState(({ viewSource, ...restPrev }) => ({
+//     viewSource: !viewSource,
+//     ...restPrev,
+//   }));
+// }
 
 @tippyMixin
 export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
@@ -137,6 +143,9 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
     downvoteLoading: false,
     readLoading: false,
     fetchChildrenLoading: false,
+    showTranslateModal: false,
+    translateLanguage: "en",
+    translateLoading: false,
   };
 
   constructor(props: any, context: any) {
@@ -161,6 +170,11 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
     this.handlePurgeComment = this.handlePurgeComment.bind(this);
     this.handleTransferCommunity = this.handleTransferCommunity.bind(this);
     this.handleTranslateComment = this.handleTranslateComment.bind(this);
+    this.handleTranslateModalOpen = this.handleTranslateModalOpen.bind(this);
+    this.handleTranslateModalClose = this.handleTranslateModalClose.bind(this);
+    this.handleTranslateLanguageChange =
+      this.handleTranslateLanguageChange.bind(this);
+    this.handleTranslateSubmit = this.handleTranslateSubmit.bind(this);
   }
 
   get commentView(): CommentNodeView {
@@ -198,6 +212,7 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
 
     return (
       <li className="comment list-unstyled">
+        {this.translateModal}
         <article
           id={`comment-${id}`}
           className={classNames(`details comment-node py-2`, {
@@ -344,7 +359,19 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
                           counts={counts}
                           myVote={my_vote}
                         />
-                        <button
+                        {getShowTranslateButtonPreference() && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-animate text-muted py-0 mx-1"
+                            style="border: 1px solid currentColor; font-size: 0.7rem; line-height: 1.4;"
+                            onClick={this.handleTranslateModalOpen}
+                            title={I18NextService.i18n.t("translate")}
+                            aria-label={I18NextService.i18n.t("translate")}
+                          >
+                            {I18NextService.i18n.t("translate")}
+                          </button>
+                        )}
+                        {/* <button
                           type="button"
                           className="btn btn-link btn-animate text-muted"
                           onClick={linkEvent(this, handleToggleViewSource)}
@@ -359,7 +386,7 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
                               this.state.viewSource && "text-success"
                             }`}
                           />
-                        </button>
+                        </button> */}
                         <CommentActionDropdown
                           commentView={this.commentView}
                           admins={this.props.admins}
@@ -752,6 +779,83 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
     } catch {
       toast(I18NextService.i18n.t("something_went_wrong"), "danger");
     }
+  }
+
+  handleTranslateModalOpen() {
+    this.setState({ showTranslateModal: true });
+  }
+
+  handleTranslateModalClose() {
+    this.setState({ showTranslateModal: false });
+  }
+
+  handleTranslateLanguageChange(event: Event) {
+    const value = (event.target as HTMLSelectElement)
+      .value as SupportedTranslateLanguage;
+    if (supportedTranslateLanguages.includes(value)) {
+      this.setState({ translateLanguage: value });
+    }
+  }
+
+  async handleTranslateSubmit() {
+    this.setState({ translateLoading: true });
+    await this.handleTranslateComment(this.state.translateLanguage);
+    this.setState({ translateLoading: false, showTranslateModal: false });
+  }
+
+  get translateModal() {
+    const { showTranslateModal, translateLanguage, translateLoading } =
+      this.state;
+    if (!showTranslateModal) return null;
+    return (
+      <DisplayModal
+        show={showTranslateModal}
+        onClose={this.handleTranslateModalClose}
+        title={I18NextService.i18n.t("translate")}
+      >
+        <div className="mb-3">
+          <label
+            className="form-label"
+            htmlFor="comment-translate-language-select"
+          >
+            {I18NextService.i18n.t("translate_select_language")}
+          </label>
+          <select
+            id="comment-translate-language-select"
+            className="form-select"
+            value={translateLanguage}
+            onChange={this.handleTranslateLanguageChange}
+            disabled={translateLoading}
+          >
+            {supportedTranslateLanguages.map(lang => (
+              <option key={lang} value={lang}>
+                {{ en: "English", id: "Bahasa Indonesia", ja: "日本語", ko: "한국어", zh: "中文" }[lang]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="d-flex gap-2">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={this.handleTranslateSubmit}
+            disabled={translateLoading}
+          >
+            {translateLoading
+              ? I18NextService.i18n.t("loading")
+              : I18NextService.i18n.t("translate")}
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline-secondary"
+            onClick={this.handleTranslateModalClose}
+            disabled={translateLoading}
+          >
+            {I18NextService.i18n.t("cancel")}
+          </button>
+        </div>
+      </DisplayModal>
+    );
   }
 
   handleFetchChildren(i: CommentNode) {

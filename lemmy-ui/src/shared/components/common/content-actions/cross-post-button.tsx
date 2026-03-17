@@ -16,7 +16,7 @@ export default function CrossPostButton(props: CrossPostParams): InfernoNode {
       data-tippy-content={I18NextService.i18n.t("cross_post")}
       aria-label={I18NextService.i18n.t("cross_post")}
     >
-      <Icon icon="copy" inline />
+      <Icon icon="refresh-cw" inline />
     </Link>
   );
 }

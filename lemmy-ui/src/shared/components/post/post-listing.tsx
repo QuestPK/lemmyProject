@@ -2,6 +2,8 @@ import { myAuth, setIsoData } from "@utils/app";
 import {
   canShare,
   share,
+  getShowTranslateButtonPreference,
+  supportedTranslateLanguages,
   SupportedTranslateLanguage,
   translateTextWithGoogle,
 } from "@utils/browser";
@@ -55,6 +57,7 @@ import { MetadataCard } from "./metadata-card";
 import { PostForm } from "./post-form";
 import { BanUpdateForm } from "../common/modal/mod-action-form-modal";
 import PostActionDropdown from "../common/content-actions/post-action-dropdown";
+import DisplayModal from "../common/modal/display-modal";
 import { CrossPostParams } from "@utils/types";
 import { RequestState } from "../../services/HttpService";
 import { toast } from "../../toast";
@@ -71,6 +74,9 @@ type PostListingState = {
   loading: boolean;
   translatedName?: string;
   translatedBody?: string;
+  showTranslateModal: boolean;
+  translateLanguage: SupportedTranslateLanguage;
+  translateLoading: boolean;
 };
 
 interface PostListingProps {
@@ -122,6 +128,9 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
     showAdvanced: false,
     showBody: false,
     loading: false,
+    showTranslateModal: false,
+    translateLanguage: "en",
+    translateLoading: false,
   };
 
   constructor(props: any, context: any) {
@@ -148,6 +157,11 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
     this.handlePurgePost = this.handlePurgePost.bind(this);
     this.handleHidePost = this.handleHidePost.bind(this);
     this.handleTranslatePost = this.handleTranslatePost.bind(this);
+    this.handleTranslateModalOpen = this.handleTranslateModalOpen.bind(this);
+    this.handleTranslateModalClose = this.handleTranslateModalClose.bind(this);
+    this.handleTranslateLanguageChange =
+      this.handleTranslateLanguageChange.bind(this);
+    this.handleTranslateSubmit = this.handleTranslateSubmit.bind(this);
   }
 
   unlisten = () => {};
@@ -185,6 +199,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
 
     return (
       <div className="post-listing mt-2">
+        {this.translateModal}
         {!this.state.showEdit ? (
           <>
             {this.listing()}
@@ -648,19 +663,30 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
     const {
       admins,
       moderators,
-      showBody,
       onPostVote,
       enableDownvotes,
       voteDisplayMode,
     } = this.props;
     const {
-      post: { ap_id, id, body },
+      post: { ap_id, id },
       my_vote,
       counts,
     } = this.postView;
 
     return (
       <div className="d-flex align-items-center justify-content-start flex-wrap text-muted">
+        {getShowTranslateButtonPreference() && (
+          <button
+            type="button"
+            className="btn btn-sm btn-animate text-muted py-0 mx-1"
+            style="border: 1px solid currentColor; font-size: 0.7rem; line-height: 1.4;"
+            onClick={this.handleTranslateModalOpen}
+            title={I18NextService.i18n.t("translate")}
+            aria-label={I18NextService.i18n.t("translate")}
+          >
+            {I18NextService.i18n.t("translate")}
+          </button>
+        )}
         {this.commentsButton}
         {canShare() && (
           <button
@@ -671,13 +697,6 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
             <Icon icon="share" inline />
           </button>
         )}
-        <Link
-          className="btn btn-link btn-animate text-muted"
-          to={`/post/${id}`}
-          title={I18NextService.i18n.t("link")}
-        >
-          <Icon icon="link" classes="icon-inline" />
-        </Link>
         <a
           className="btn btn-sm btn-link btn-animate text-muted py-0"
           title={I18NextService.i18n.t("link")}
@@ -697,7 +716,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
           />
         )}
 
-        {showBody && body && this.viewSourceButton}
+        {/* {showBody && body && this.viewSourceButton} */}
 
         {UserService.Instance.myUserInfo && this.isInteractable && (
           <PostActionDropdown
@@ -1167,6 +1186,80 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
     } catch {
       toast(I18NextService.i18n.t("something_went_wrong"), "danger");
     }
+  }
+
+  handleTranslateModalOpen() {
+    this.setState({ showTranslateModal: true });
+  }
+
+  handleTranslateModalClose() {
+    this.setState({ showTranslateModal: false });
+  }
+
+  handleTranslateLanguageChange(event: Event) {
+    const value = (event.target as HTMLSelectElement)
+      .value as SupportedTranslateLanguage;
+    if (supportedTranslateLanguages.includes(value)) {
+      this.setState({ translateLanguage: value });
+    }
+  }
+
+  async handleTranslateSubmit() {
+    this.setState({ translateLoading: true });
+    await this.handleTranslatePost(this.state.translateLanguage);
+    this.setState({ translateLoading: false, showTranslateModal: false });
+  }
+
+  get translateModal() {
+    const { showTranslateModal, translateLanguage, translateLoading } =
+      this.state;
+    if (!showTranslateModal) return null;
+    return (
+      <DisplayModal
+        show={showTranslateModal}
+        onClose={this.handleTranslateModalClose}
+        title={I18NextService.i18n.t("translate")}
+      >
+        <div className="mb-3">
+          <label className="form-label" htmlFor="post-translate-language-select">
+            {I18NextService.i18n.t("translate_select_language")}
+          </label>
+          <select
+            id="post-translate-language-select"
+            className="form-select"
+            value={translateLanguage}
+            onChange={this.handleTranslateLanguageChange}
+            disabled={translateLoading}
+          >
+            {supportedTranslateLanguages.map(lang => (
+              <option key={lang} value={lang}>
+                {{ en: "English", id: "Bahasa Indonesia", ja: "日本語", ko: "한국어", zh: "中文" }[lang]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="d-flex gap-2">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={this.handleTranslateSubmit}
+            disabled={translateLoading}
+          >
+            {translateLoading
+              ? I18NextService.i18n.t("loading")
+              : I18NextService.i18n.t("translate")}
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline-secondary"
+            onClick={this.handleTranslateModalClose}
+            disabled={translateLoading}
+          >
+            {I18NextService.i18n.t("cancel")}
+          </button>
+        </div>
+      </DisplayModal>
+    );
   }
 
   get pointsTippy(): string {
