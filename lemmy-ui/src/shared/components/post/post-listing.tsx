@@ -164,6 +164,42 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
     this.handleTranslateSubmit = this.handleTranslateSubmit.bind(this);
   }
 
+  normalizeSupportedLanguage(
+    languageCode: string | undefined,
+  ): SupportedTranslateLanguage | undefined {
+    if (!languageCode) {
+      return undefined;
+    }
+
+    const baseCode = languageCode.replace("_", "-").split("-")[0];
+    return supportedTranslateLanguages.find(lang => lang === baseCode);
+  }
+
+  get sourceTranslateLanguage(): SupportedTranslateLanguage | undefined {
+    const sourceLanguageCode = this.props.allLanguages.find(
+      language => language.id === this.postView.post.language_id,
+    )?.code;
+    return this.normalizeSupportedLanguage(sourceLanguageCode);
+  }
+
+  get interfaceTranslateLanguage(): SupportedTranslateLanguage {
+    const preferredLanguage =
+      UserService.Instance.myUserInfo?.local_user_view.local_user
+        .interface_language;
+
+    return (
+      this.normalizeSupportedLanguage(preferredLanguage) ??
+      this.normalizeSupportedLanguage(I18NextService.i18n.resolvedLanguage) ??
+      this.normalizeSupportedLanguage(I18NextService.i18n.language) ??
+      "en"
+    );
+  }
+
+  get availableTranslateLanguages(): SupportedTranslateLanguage[] {
+    const sourceLanguage = this.sourceTranslateLanguage;
+    return supportedTranslateLanguages.filter(lang => lang !== sourceLanguage);
+  }
+
   unlisten = () => {};
 
   componentWillMount(): void {
@@ -1189,7 +1225,17 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
   }
 
   handleTranslateModalOpen() {
-    this.setState({ showTranslateModal: true });
+    const availableLanguages = this.availableTranslateLanguages;
+    const preferredLanguage = this.interfaceTranslateLanguage;
+    const translateLanguage =
+      availableLanguages.find(lang => lang === preferredLanguage) ??
+      availableLanguages[0] ??
+      "en";
+
+    this.setState({
+      showTranslateModal: true,
+      translateLanguage,
+    });
   }
 
   handleTranslateModalClose() {
@@ -1199,7 +1245,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
   handleTranslateLanguageChange(event: Event) {
     const value = (event.target as HTMLSelectElement)
       .value as SupportedTranslateLanguage;
-    if (supportedTranslateLanguages.includes(value)) {
+    if (this.availableTranslateLanguages.includes(value)) {
       this.setState({ translateLanguage: value });
     }
   }
@@ -1213,6 +1259,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
   get translateModal() {
     const { showTranslateModal, translateLanguage, translateLoading } =
       this.state;
+    const availableTranslateLanguages = this.availableTranslateLanguages;
     if (!showTranslateModal) return null;
     return (
       <DisplayModal
@@ -1229,9 +1276,9 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
             className="form-select"
             value={translateLanguage}
             onChange={this.handleTranslateLanguageChange}
-            disabled={translateLoading}
+            disabled={translateLoading || availableTranslateLanguages.length === 0}
           >
-            {supportedTranslateLanguages.map(lang => (
+            {availableTranslateLanguages.map(lang => (
               <option key={lang} value={lang}>
                 {{ en: "English", id: "Bahasa Indonesia", ja: "日本語", ko: "한국어", zh: "中文" }[lang]}
               </option>
@@ -1243,7 +1290,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
             type="button"
             className="btn btn-secondary"
             onClick={this.handleTranslateSubmit}
-            disabled={translateLoading}
+            disabled={translateLoading || availableTranslateLanguages.length === 0}
           >
             {translateLoading
               ? I18NextService.i18n.t("loading")
