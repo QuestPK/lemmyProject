@@ -49,7 +49,9 @@ export class HomeSidePanels extends Component<HomeSidePanelsProps, Record<string
     const { topCommunitiesRes } = this.props;
     if (topCommunitiesRes.state !== "success") return null;
 
-    const communities: CommunityView[] = topCommunitiesRes.data.communities.slice(0, 5);
+    const communities: CommunityView[] = topCommunitiesRes.data.communities
+      .filter(cv => !cv.community.hidden)
+      .slice(0, 5);
     if (communities.length === 0) return null;
 
     return (

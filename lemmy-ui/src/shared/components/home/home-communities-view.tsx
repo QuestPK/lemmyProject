@@ -57,9 +57,11 @@ export class HomeCommunityView extends Component<
 
     // Fetch posts for each community
     if (res.state === "success") {
-      res.data.communities.forEach(cv => {
+      res.data.communities
+        .filter(cv => !cv.community.hidden)
+        .forEach(cv => {
         this.fetchCommunityPosts(cv.community.name);
-      });
+        });
     }
   }
 
@@ -143,9 +145,11 @@ export class HomeCommunityView extends Component<
         {listCommunitiesResponse.state === "success" && (
           <>
             <div className="community-cards-grid">
-              {listCommunitiesResponse.data.communities.map(cv =>
+              {listCommunitiesResponse.data.communities
+                .filter(cv => !cv.community.hidden)
+                .map(cv =>
                 this.CommunityCard({ communityView: cv })
-              )}
+                )}
             </div>
 
             <div className="mt-4">

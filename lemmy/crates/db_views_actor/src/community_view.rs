@@ -85,6 +85,8 @@ fn queries<'a>() -> Queries<
     Option<&'a LocalUser>,
     bool,
   )| async move {
+    let person_id_join = my_local_user.person_id().unwrap_or(PersonId(-1));
+
     let mut query = all_joins(
       community::table.find(community_id).into_boxed(),
       my_local_user,
@@ -93,7 +95,11 @@ fn queries<'a>() -> Queries<
 
     // Hide deleted and removed for non-admins or mods
     if !is_mod_or_admin {
-      query = query.filter(not_removed_or_deleted);
+      query = query.filter(not_removed_or_deleted).filter(
+        community::hidden
+          .eq(false)
+          .or(community_follower::person_id.eq(person_id_join)),
+      );
     }
 
     query = my_local_user.visible_communities_only(query);

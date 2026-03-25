@@ -273,6 +273,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
     this.handleBannerRemove = this.handleBannerRemove.bind(this);
     this.userSettings = this.userSettings.bind(this);
     this.blockCards = this.blockCards.bind(this);
+    this.pendingCommunitiesTab = this.pendingCommunitiesTab.bind(this);
 
     this.handleBlockPerson = this.handleBlockPerson.bind(this);
     this.handleBlockCommunity = this.handleBlockCommunity.bind(this);
@@ -433,6 +434,11 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               label: I18NextService.i18n.t("blocks"),
               getNode: this.blockCards,
             },
+            {
+              key: "pending-communities",
+              label: "Pending Communities",
+              getNode: this.pendingCommunitiesTab,
+            },
           ]}
         />
       </div>
@@ -500,6 +506,54 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
             </div>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  pendingCommunitiesTab(isSelected: boolean) {
+    const pendingCommunities =
+      UserService.Instance.myUserInfo?.moderates
+        .map(m => m.community)
+        .filter(community => community.hidden) ?? [];
+
+    return (
+      <div
+        className={classNames("tab-pane", {
+          active: isSelected,
+        })}
+        role="tabpanel"
+        id="pending-communities-tab-pane"
+      >
+        {pendingCommunities.length === 0 ? (
+          <div className="text-center py-5 text-muted">
+            <div className="fs-1 mb-2">📭</div>
+            <div>{I18NextService.i18n.t("no_results")}</div>
+          </div>
+        ) : (
+          <div className="row row-cols-1 row-cols-md-2 g-3">
+            {pendingCommunities.map(community => (
+              <div key={community.id} className="col">
+                <div className="card border-0 shadow-sm h-100 border-start border-warning border-3">
+                  <div className="card-body p-3">
+                    <div className="d-flex justify-content-between align-items-start gap-2">
+                      <div>
+                        <div className="fw-semibold mb-1">
+                          <CommunityLink community={community} />
+                        </div>
+                        {community.description && (
+                          <div className="small text-muted">
+                            {community.description}
+                          </div>
+                        )}
+                      </div>
+                      <span className="badge bg-warning text-dark">Pending</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     );
   }

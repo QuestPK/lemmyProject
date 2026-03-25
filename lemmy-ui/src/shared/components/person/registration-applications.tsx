@@ -6,9 +6,13 @@ import classNames from "classnames";
 import { Component, linkEvent } from "inferno";
 import {
   ApproveRegistrationApplication,
+  CommunityView,
   GetSiteResponse,
+  HideCommunity,
   LemmyHttp,
+  ListCommunitiesResponse,
   ListRegistrationApplicationsResponse,
+  PurgeCommunity,
   RegistrationApplicationView,
 } from "lemmy-js-client";
 import { fetchLimit } from "../../config";
@@ -30,13 +34,15 @@ import { getHttpBaseInternal } from "../../utils/env";
 import { RouteComponentProps } from "inferno-router/dist/Route";
 import { IRoutePropsWithFetch } from "../../routes";
 import { isBrowser } from "@utils/browser";
-import { LoginReset } from "../home/login-reset";
+import ConfirmationModal from "../common/modal/confirmation-modal";
+import { CommunityLink } from "../community/community-link";
 
 enum RegistrationState {
   Unread,
   All,
   Approved,
   Denied,
+  CommunityApplications,
 }
 
 type RegistrationApplicationsData = RouteDataResponse<{
@@ -45,9 +51,11 @@ type RegistrationApplicationsData = RouteDataResponse<{
 
 interface RegistrationApplicationsState {
   appsRes: RequestState<ListRegistrationApplicationsResponse>;
+  communitiesRes: RequestState<ListCommunitiesResponse>;
   siteRes: GetSiteResponse;
   registrationState: RegistrationState;
   page: number;
+  purgeCommunityId?: number;
   isIsomorphic: boolean;
 }
 
@@ -70,14 +78,16 @@ export class RegistrationApplications extends Component<
   private radioId = randomStr();
   state: RegistrationApplicationsState = {
     appsRes: EMPTY_REQUEST,
+    communitiesRes: EMPTY_REQUEST,
     siteRes: this.isoData.site_res,
     registrationState: RegistrationState.Unread,
     page: 1,
+    purgeCommunityId: undefined,
     isIsomorphic: false,
   };
 
   loadingSettled() {
-    return resourcesSettled([this.state.appsRes]);
+    return resourcesSettled([this.state.appsRes, this.state.communitiesRes]);
   }
 
   constructor(props: any, context: any) {
@@ -85,6 +95,10 @@ export class RegistrationApplications extends Component<
 
     this.handlePageChange = this.handlePageChange.bind(this);
     this.handleApproveApplication = this.handleApproveApplication.bind(this);
+    this.handleApproveCommunity = this.handleApproveCommunity.bind(this);
+    this.openDenyCommunityModal = this.openDenyCommunityModal.bind(this);
+    this.closeDenyCommunityModal = this.closeDenyCommunityModal.bind(this);
+    this.handleDenyCommunity = this.handleDenyCommunity.bind(this);
 
     // Only fetch the data if coming from another route
     if (FirstLoadService.isFirstLoad) {
@@ -113,9 +127,12 @@ export class RegistrationApplications extends Component<
 
   renderApps() {
     const appsState = this.state.appsRes.state;
+    const communitiesState = this.state.communitiesRes.state;
     const apps =
       appsState === "success" &&
       this.state.appsRes.data.registration_applications;
+    const communities =
+      communitiesState === "success" && this.state.communitiesRes.data.communities;
 
     return (
       <div className="row">
@@ -135,7 +152,24 @@ export class RegistrationApplications extends Component<
             )}
           </div>
           {this.selects()}
-          {apps ? (
+          {this.state.registrationState === RegistrationState.CommunityApplications ? (
+            communities ? (
+              <>
+                {this.communityApplicationList(communities)}
+                <Paginator
+                  page={this.state.page}
+                  onChange={this.handlePageChange}
+                  nextDisabled={fetchLimit > communities.length}
+                />
+              </>
+            ) : (
+              communitiesState === "loading" && (
+                <div className="text-center py-5">
+                  <Spinner large />
+                </div>
+              )
+            )
+          ) : apps ? (
             <>
               {this.applicationList(apps)}
               <Paginator
@@ -151,6 +185,14 @@ export class RegistrationApplications extends Component<
               </div>
             )
           )}
+
+          <ConfirmationModal
+            show={!!this.state.purgeCommunityId}
+            onYes={() => this.handleDenyCommunity()}
+            onNo={this.closeDenyCommunityModal}
+            message="This action is irreversible. Are you sure you want to permanently delete this community?"
+            loadingMessage={I18NextService.i18n.t("deleting")}
+          />
         </div>
       </div>
     );
@@ -236,6 +278,28 @@ export class RegistrationApplications extends Component<
         >
           {I18NextService.i18n.t("denied")}
         </label>
+
+        <input
+          id={`${radioId}-communities`}
+          type="radio"
+          className="btn-check"
+          value={RegistrationState.CommunityApplications}
+          checked={
+            this.state.registrationState ===
+            RegistrationState.CommunityApplications
+          }
+          onChange={linkEvent(this, this.handleRegistrationStateChange)}
+        />
+        <label
+          htmlFor={`${radioId}-communities`}
+          className={classNames("btn btn-outline-secondary pointer", {
+            active:
+              this.state.registrationState ===
+              RegistrationState.CommunityApplications,
+          })}
+        >
+          Community Applications
+        </label>
       </div>
     );
   }
@@ -292,6 +356,67 @@ export class RegistrationApplications extends Component<
     );
   }
 
+  communityApplicationList(communities: CommunityView[]) {
+    const hiddenCommunities = communities.filter(cv => cv.community.hidden);
+
+    if (hiddenCommunities.length === 0) {
+      return (
+        <div className="text-center py-5 text-muted">
+          <div className="fs-1 mb-2">📭</div>
+          <div>{I18NextService.i18n.t("no_results")}</div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="row row-cols-1 row-cols-md-2 g-3">
+        {hiddenCommunities.map(cv => (
+          <div key={cv.community.id} className="col">
+            <div className="card border-0 shadow-sm h-100 border-start border-warning border-3">
+              <div className="card-body p-3">
+                <div className="d-flex justify-content-between align-items-start gap-2">
+                  <div>
+                    <div className="fw-semibold mb-1">
+                      <CommunityLink community={cv.community} />
+                    </div>
+                    <div className="text-muted small mb-2">
+                      ID: {cv.community.id}
+                    </div>
+                    {cv.community.description && (
+                      <div className="small text-muted">
+                        {cv.community.description}
+                      </div>
+                    )}
+                  </div>
+                  <span className="badge bg-warning text-dark">Pending</span>
+                </div>
+                <div className="d-flex gap-2 mt-3">
+                  <button
+                    className="btn btn-sm btn-success"
+                    onClick={() =>
+                      this.handleApproveCommunity({
+                        community_id: cv.community.id,
+                        hidden: false,
+                      })
+                    }
+                  >
+                    Approve
+                  </button>
+                  <button
+                    className="btn btn-sm btn-danger"
+                    onClick={() => this.openDenyCommunityModal(cv.community.id)}
+                  >
+                    Deny
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   handleRegistrationStateChange(i: RegistrationApplications, event: any) {
     i.setState({ registrationState: Number(event.target.value), page: 1 });
     i.refetch();
@@ -322,6 +447,21 @@ export class RegistrationApplications extends Component<
   refetchToken?: symbol;
   async refetch() {
     const token = (this.refetchToken = Symbol());
+
+    if (this.state.registrationState === RegistrationState.CommunityApplications) {
+      this.setState({
+        communitiesRes: LOADING_REQUEST,
+      });
+      const communitiesRes = await HttpService.client.listCommunities({
+        page: this.state.page,
+        limit: fetchLimit,
+      });
+      if (token === this.refetchToken) {
+        this.setState({ communitiesRes });
+      }
+      return;
+    }
+
     const unread_only =
       this.state.registrationState === RegistrationState.Unread;
 
@@ -354,6 +494,38 @@ export class RegistrationApplications extends Component<
       }
       return s;
     });
+  }
+
+  async handleApproveCommunity(form: HideCommunity) {
+    const hideRes = await HttpService.client.hideCommunity(form);
+    if (hideRes.state === "success") {
+      this.refetch();
+    }
+  }
+
+  openDenyCommunityModal(communityId: number) {
+    this.setState({ purgeCommunityId: communityId });
+  }
+
+  closeDenyCommunityModal() {
+    this.setState({ purgeCommunityId: undefined });
+  }
+
+  async handleDenyCommunity() {
+    const communityId = this.state.purgeCommunityId;
+    if (!communityId) {
+      return;
+    }
+
+    const purgeForm: PurgeCommunity = {
+      community_id: communityId,
+      reason: "Denied community application",
+    };
+    const purgeRes = await HttpService.client.purgeCommunity(purgeForm);
+    if (purgeRes.state === "success") {
+      this.closeDenyCommunityModal();
+      this.refetch();
+    }
   }
 }
 

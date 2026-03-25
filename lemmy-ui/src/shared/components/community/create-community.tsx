@@ -76,8 +76,7 @@ export class CreateCommunity extends Component<
         community: res.data.community_view.community,
         moderator: myUser.local_user_view.person,
       });
-      const name = res.data.community_view.community.name;
-      this.props.history.replace(`/c/${name}`);
+      this.props.history.replace(`/settings`);
     } else if (res.state === "failed") {
       console.error("[CreateCommunity] Failed! Error:", res.err);
       console.error("[CreateCommunity] Error name:", res.err.name);
