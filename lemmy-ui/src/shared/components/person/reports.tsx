@@ -198,9 +198,10 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
                 (this.state.messageType === MessageType.CommentReport &&
                   fetchLimit > this.commentReports.length) ||
                 (this.state.messageType === MessageType.PostReport &&
-                  fetchLimit > this.postReports.length) ||
-                (this.state.messageType === MessageType.PrivateMessageReport &&
-                  fetchLimit > this.privateMessageReports.length)
+                  fetchLimit > this.postReports.length)
+                // ||
+                // (this.state.messageType === MessageType.PrivateMessageReport &&
+                //   fetchLimit > this.privateMessageReports.length)
               }
             />
           </div>
@@ -220,9 +221,9 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
       case MessageType.PostReport: {
         return this.postReports();
       }
-      case MessageType.PrivateMessageReport: {
-        return this.privateMessageReports();
-      }
+      // case MessageType.PrivateMessageReport: {
+      //   return this.privateMessageReports();
+      // }
 
       default: {
         return null;
@@ -328,6 +329,7 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
           {I18NextService.i18n.t("posts")}
         </label>
 
+        {/*
         {amAdmin() && (
           <>
             <input
@@ -351,6 +353,7 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
             </label>
           </>
         )}
+        */}
       </div>
     );
   }
@@ -403,15 +406,15 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
       postRes.state === "success"
         ? postRes.data.post_reports.map(this.postReportToItemType)
         : [];
-    const pmRes = this.state.messageReportsRes;
-    const privateMessages =
-      pmRes.state === "success"
-        ? pmRes.data.private_message_reports.map(
-            this.privateMessageReportToItemType,
-          )
-        : [];
+    // const pmRes = this.state.messageReportsRes;
+    // const privateMessages =
+    //   pmRes.state === "success"
+    //     ? pmRes.data.private_message_reports.map(
+    //         this.privateMessageReportToItemType,
+    //       )
+    //     : [];
 
-    return [...comments, ...posts, ...privateMessages].sort((a, b) =>
+    return [...comments, ...posts].sort((a, b) =>
       b.published.localeCompare(a.published),
     );
   }
@@ -468,28 +471,28 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
           </div>
         );
       }
-      case MessageEnum.PrivateMessageReport: {
-        isResolved = (i.view as PrivateMessageReportView).private_message_report
-          .resolved;
-        return (
-          <div
-            key={i.id}
-            className={classNames({
-              "opacity-50": isResolved,
-            })}
-          >
-            <PrivateMessageReport
-              report={i.view as PrivateMessageReportView}
-              onResolveReport={this.handleResolvePrivateMessageReport}
-            />
-            {isResolved && (
-              <div className="text-success small mt-2">
-                ✓ {I18NextService.i18n.t("resolved")}
-              </div>
-            )}
-          </div>
-        );
-      }
+      // case MessageEnum.PrivateMessageReport: {
+      //   isResolved = (i.view as PrivateMessageReportView).private_message_report
+      //     .resolved;
+      //   return (
+      //     <div
+      //       key={i.id}
+      //       className={classNames({
+      //         "opacity-50": isResolved,
+      //       })}
+      //     >
+      //       <PrivateMessageReport
+      //         report={i.view as PrivateMessageReportView}
+      //         onResolveReport={this.handleResolvePrivateMessageReport}
+      //       />
+      //       {isResolved && (
+      //         <div className="text-success small mt-2">
+      //           ✓ {I18NextService.i18n.t("resolved")}
+      //         </div>
+      //       )}
+      //     </div>
+      //   );
+      // }
       default:
         return <div />;
     }

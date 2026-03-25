@@ -7,7 +7,7 @@ import { Icon, Spinner } from "../common/icon";
 import Tabs from "../common/tabs";
 
 const rateLimitTypes = [
-  "message",
+  // "message",
   "post",
   "image",
   "comment",

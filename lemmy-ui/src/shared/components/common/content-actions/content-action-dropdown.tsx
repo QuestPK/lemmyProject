@@ -257,6 +257,7 @@ export default class ContentActionDropdown extends Component<
                   </>
                 ) : (
                   <>
+                    {/*
                     {type === "comment" && (
                       <li>
                         <Link
@@ -271,6 +272,7 @@ export default class ContentActionDropdown extends Component<
                         </Link>
                       </li>
                     )}
+                    */}
                     <li>
                       <ActionButton
                         icon="flag"

@@ -59,8 +59,8 @@ import {
   getPostQueryParams,
 } from "./components/post/post";
 import {
-  CreatePrivateMessage,
-  CreatePrivateMessageFetchConfig,
+  // CreatePrivateMessage,
+  // CreatePrivateMessageFetchConfig,
 } from "./components/private_message/create-private-message";
 import {
   RemoteFetch,
@@ -127,11 +127,11 @@ export const routes: IRoutePropsWithFetch<RouteData, any, any>[] = [
     path: `/create_community`,
     component: CreateCommunity,
   },
-  {
-    path: `/create_private_message/:recipient_id`,
-    component: CreatePrivateMessage,
-    fetchInitialData: CreatePrivateMessage.fetchInitialData,
-  } as CreatePrivateMessageFetchConfig,
+  // {
+  //   path: `/create_private_message/:recipient_id`,
+  //   component: CreatePrivateMessage,
+  //   fetchInitialData: CreatePrivateMessage.fetchInitialData,
+  // } as CreatePrivateMessageFetchConfig,
   {
     path: `/communities`,
     component: Communities,

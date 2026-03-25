@@ -693,6 +693,7 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
                         })}
                       </Link>
                     )}
+                    {/*
                     {pv.person.matrix_user_id && (
                       <a
                         className={`d-flex align-self-start btn btn-secondary me-2`}
@@ -710,6 +711,7 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
                     >
                       {I18NextService.i18n.t("send_message")}
                     </Link>
+                    */}
                     {personBlocked ? (
                       <button
                         className={

@@ -98,13 +98,13 @@ enum MessageType {
   All,
   Replies,
   Mentions,
-  Messages,
+  // Messages,
 }
 
 enum ReplyEnum {
   Reply,
   Mention,
-  Message,
+  // Message,
 }
 
 type InboxData = RouteDataResponse<{
@@ -227,17 +227,13 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
 
   get hasUnreads(): boolean {
     if (this.state.unreadOrAll === UnreadOrAll.Unread) {
-      const { repliesRes, mentionsRes, messagesRes } = this.state;
+      const { repliesRes, mentionsRes } = this.state;
       const replyCount =
         repliesRes.state === "success" ? repliesRes.data.replies.length : 0;
       const mentionCount =
         mentionsRes.state === "success" ? mentionsRes.data.mentions.length : 0;
-      const messageCount =
-        messagesRes.state === "success"
-          ? messagesRes.data.private_messages.length
-          : 0;
 
-      return replyCount + mentionCount + messageCount > 0;
+      return replyCount + mentionCount > 0;
     } else {
       return false;
     }
@@ -313,15 +309,14 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
       case MessageType.All:
         return (
           getItemCount(this.state.repliesRes) === fetchLimit ||
-          getItemCount(this.state.mentionsRes) === fetchLimit ||
-          getItemCount(this.state.messagesRes) === fetchLimit
+          getItemCount(this.state.mentionsRes) === fetchLimit
         );
       case MessageType.Replies:
         return getItemCount(this.state.repliesRes) === fetchLimit;
       case MessageType.Mentions:
         return getItemCount(this.state.mentionsRes) === fetchLimit;
-      case MessageType.Messages:
-        return getItemCount(this.state.messagesRes) === fetchLimit;
+      // case MessageType.Messages:
+      //   return getItemCount(this.state.messagesRes) === fetchLimit;
       default:
         return false;
     }
@@ -338,9 +333,9 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
       case MessageType.Mentions: {
         return this.mentions();
       }
-      case MessageType.Messages: {
-        return this.messages();
-      }
+      // case MessageType.Messages: {
+      //   return this.messages();
+      // }
       default: {
         return null;
       }
@@ -401,12 +396,6 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
         ? this.state.mentionsRes.data.mentions.filter(r => !r.person_mention.read)
             .length
         : 0;
-    const messagesUnread =
-      this.state.messagesRes.state === "success"
-        ? this.state.messagesRes.data.private_messages.filter(
-            r => !r.private_message.read,
-          ).length
-        : 0;
 
     return (
       <div className="btn-group btn-group-toggle flex-wrap" role="group">
@@ -425,9 +414,9 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
           })}
         >
           {I18NextService.i18n.t("all")}
-          {repliesUnread + mentionsUnread + messagesUnread > 0 && (
+          {repliesUnread + mentionsUnread > 0 && (
             <span className="badge bg-danger ms-2">
-              {repliesUnread + mentionsUnread + messagesUnread}
+              {repliesUnread + mentionsUnread}
             </span>
           )}
         </label>
@@ -472,6 +461,7 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
           )}
         </label>
 
+        {/*
         <input
           id={`${radioId}-messages`}
           type="radio"
@@ -491,6 +481,7 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
             <span className="badge bg-danger ms-2">{messagesUnread}</span>
           )}
         </label>
+        */}
       </div>
     );
   }
@@ -528,14 +519,14 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
     };
   }
 
-  messageToReplyType(r: PrivateMessageView): ReplyType {
-    return {
-      id: r.private_message.id,
-      type_: ReplyEnum.Message,
-      view: r,
-      published: r.private_message.published,
-    };
-  }
+  // messageToReplyType(r: PrivateMessageView): ReplyType {
+  //   return {
+  //     id: r.private_message.id,
+  //     type_: ReplyEnum.Message,
+  //     view: r,
+  //     published: r.private_message.published,
+  //   };
+  // }
 
   buildCombined(): ReplyType[] {
     const replies: ReplyType[] =
@@ -546,14 +537,14 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
       this.state.mentionsRes.state === "success"
         ? this.state.mentionsRes.data.mentions.map(this.mentionToReplyType)
         : [];
-    const messages: ReplyType[] =
-      this.state.messagesRes.state === "success"
-        ? this.state.messagesRes.data.private_messages.map(
-            this.messageToReplyType,
-          )
-        : [];
+    // const messages: ReplyType[] =
+    //   this.state.messagesRes.state === "success"
+    //     ? this.state.messagesRes.data.private_messages.map(
+    //         this.messageToReplyType,
+    //       )
+    //     : [];
 
-    return [...replies, ...mentions, ...messages].sort((a, b) =>
+    return [...replies, ...mentions].sort((a, b) =>
       b.published.localeCompare(a.published),
     );
   }
@@ -564,7 +555,7 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
 
     switch (i.type_) {
       case ReplyEnum.Reply:
-        isUnread = !(i.view as CommentView).comment_reply!.read;
+        isUnread = !(i.view as CommentReplyView).comment_reply!.read;
         return (
           <div
             key={i.id}
@@ -651,25 +642,25 @@ export class Inbox extends Component<InboxRouteProps, InboxState> {
             />
           </div>
         );
-      case ReplyEnum.Message:
-        isUnread = !(i.view as PrivateMessageView).private_message!.read;
-        return (
-          <div
-            key={i.id}
-            className={classNames({
-              "border-start border-4 border-primary ps-3": isUnread,
-            })}
-          >
-            <PrivateMessage
-              private_message_view={i.view as PrivateMessageView}
-              onDelete={this.handleDeleteMessage}
-              onMarkRead={this.handleMarkMessageAsRead}
-              onReport={this.handleMessageReport}
-              onCreate={this.handleCreateMessage}
-              onEdit={this.handleEditMessage}
-            />
-          </div>
-        );
+      // case ReplyEnum.Message:
+      //   isUnread = !(i.view as PrivateMessageView).private_message!.read;
+      //   return (
+      //     <div
+      //       key={i.id}
+      //       className={classNames({
+      //         "border-start border-4 border-primary ps-3": isUnread,
+      //       })}
+      //     >
+      //       <PrivateMessage
+      //         private_message_view={i.view as PrivateMessageView}
+      //         onDelete={this.handleDeleteMessage}
+      //         onMarkRead={this.handleMarkMessageAsRead}
+      //         onReport={this.handleMessageReport}
+      //         onCreate={this.handleCreateMessage}
+      //         onEdit={this.handleEditMessage}
+      //       />
+      //     </div>
+      //   );
       default:
         return <div />;
     }
