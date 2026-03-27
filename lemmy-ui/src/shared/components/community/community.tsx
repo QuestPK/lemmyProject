@@ -218,6 +218,7 @@ export class Community extends Component<CommunityRouteProps, State> {
     this.handleDataTypeChange = this.handleDataTypeChange.bind(this);
     this.handlePageNext = this.handlePageNext.bind(this);
     this.handlePagePrev = this.handlePagePrev.bind(this);
+    this.handleGoHome = this.handleGoHome.bind(this);
 
     // All of the action binds
     this.handleDeleteCommunity = this.handleDeleteCommunity.bind(this);
@@ -380,6 +381,10 @@ export class Community extends Component<CommunityRouteProps, State> {
   }
 
   renderCommunity() {
+    if (this.state.communityRes.state === "failed") {
+      return this.renderCommunityNotFound();
+    }
+
     const res =
       this.state.communityRes.state === "success" &&
       this.state.communityRes.data;
@@ -415,7 +420,40 @@ export class Community extends Component<CommunityRouteProps, State> {
     );
   }
 
+  renderCommunityNotFound() {
+    return (
+      <div className="text-center px-3">
+        <h1 className="h4 mb-3">
+          {I18NextService.i18n.t("couldnt_find_community")}
+        </h1>
+        <button
+          className="btn btn-secondary"
+          onClick={linkEvent(this, this.handleGoHome)}
+        >
+          {I18NextService.i18n.t("not_found_return_home_button")}
+        </button>
+      </div>
+    );
+  }
+
   render() {
+    const communityFailed = this.state.communityRes.state === "failed";
+
+    if (communityFailed) {
+      return (
+        <div className="community container-lg">
+          <div className="row">
+            <div
+              className="col-12 d-flex align-items-center justify-content-center"
+              style={{ "min-height": "60vh" }}
+            >
+              {this.renderCommunityNotFound()}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="community container-lg">
         <div className="row">
@@ -656,6 +694,10 @@ export class Community extends Component<CommunityRouteProps, State> {
 
   handlePageNext(nextPage: PaginationCursor) {
     this.updateUrl({ pageCursor: nextPage });
+  }
+
+  handleGoHome() {
+    this.props.history.push("/");
   }
 
   handleSortChange(sort: SortType) {

@@ -292,7 +292,7 @@ export class RegistrationApplications extends Component<
         />
         <label
           htmlFor={`${radioId}-communities`}
-          className={classNames("btn btn-outline-secondary pointer", {
+          className={classNames("btn btn-outline-secondary pointer ms-sm-2 mt-2 mt-sm-0", {
             active:
               this.state.registrationState ===
               RegistrationState.CommunityApplications,
