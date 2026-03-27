@@ -436,7 +436,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
             },
             {
               key: "pending-communities",
-              label: "Pending Communities",
+              label: I18NextService.i18n.t("pending_communities"),
               getNode: this.pendingCommunitiesTab,
             },
           ]}
@@ -546,7 +546,9 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
                           </div>
                         )}
                       </div>
-                      <span className="badge bg-warning text-dark">Pending</span>
+                      <span className="badge bg-warning text-dark">
+                        {I18NextService.i18n.t("pending")}
+                      </span>
                     </div>
                   </div>
                 </div>

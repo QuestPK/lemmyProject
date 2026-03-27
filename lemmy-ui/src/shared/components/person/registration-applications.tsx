@@ -190,7 +190,7 @@ export class RegistrationApplications extends Component<
             show={!!this.state.purgeCommunityId}
             onYes={() => this.handleDenyCommunity()}
             onNo={this.closeDenyCommunityModal}
-            message="This action is irreversible. Are you sure you want to permanently delete this community?"
+            message={I18NextService.i18n.t("community_deny_irreversible")}
             loadingMessage={I18NextService.i18n.t("deleting")}
           />
         </div>
@@ -298,7 +298,7 @@ export class RegistrationApplications extends Component<
               RegistrationState.CommunityApplications,
           })}
         >
-          Community Applications
+          {I18NextService.i18n.t("community_applications")}
         </label>
       </div>
     );
@@ -380,7 +380,7 @@ export class RegistrationApplications extends Component<
                       <CommunityLink community={cv.community} />
                     </div>
                     <div className="text-muted small mb-2">
-                      ID: {cv.community.id}
+                      {I18NextService.i18n.t("community_id_label")}: {cv.community.id}
                     </div>
                     {cv.community.description && (
                       <div className="small text-muted">
@@ -388,7 +388,9 @@ export class RegistrationApplications extends Component<
                       </div>
                     )}
                   </div>
-                  <span className="badge bg-warning text-dark">Pending</span>
+                  <span className="badge bg-warning text-dark">
+                    {I18NextService.i18n.t("pending")}
+                  </span>
                 </div>
                 <div className="d-flex gap-2 mt-3">
                   <button
@@ -400,13 +402,13 @@ export class RegistrationApplications extends Component<
                       })
                     }
                   >
-                    Approve
+                    {I18NextService.i18n.t("approve")}
                   </button>
                   <button
                     className="btn btn-sm btn-danger"
                     onClick={() => this.openDenyCommunityModal(cv.community.id)}
                   >
-                    Deny
+                    {I18NextService.i18n.t("deny")}
                   </button>
                 </div>
               </div>
@@ -519,7 +521,7 @@ export class RegistrationApplications extends Component<
 
     const purgeForm: PurgeCommunity = {
       community_id: communityId,
-      reason: "Denied community application",
+      reason: I18NextService.i18n.t("community_application_denied_reason"),
     };
     const purgeRes = await HttpService.client.purgeCommunity(purgeForm);
     if (purgeRes.state === "success") {
