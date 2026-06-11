@@ -155,14 +155,20 @@ function getViewFromProps(view?: string): PersonDetailsView {
 const getCommunitiesListing = (
   translationKey: NoOptionI18nKeys,
   communityViews?: { community: Community }[],
-) =>
+) => {
+  const visibleCommunityViews = communityViews?.filter(
+    ({ community }) => !community.hidden,
+  );
+
+  return (
   communityViews &&
-  communityViews.length > 0 && (
+  visibleCommunityViews &&
+  visibleCommunityViews.length > 0 && (
     <div className="card border-secondary mb-3">
       <div className="card-body">
         <h2 className="h5">{I18NextService.i18n.t(translationKey)}</h2>
         <ul className="list-unstyled mb-0">
-          {communityViews.map(({ community }) => (
+          {visibleCommunityViews.map(({ community }) => (
             <li key={community.id}>
               <CommunityLink community={community} />
             </li>
@@ -170,7 +176,8 @@ const getCommunitiesListing = (
         </ul>
       </div>
     </div>
-  );
+  ));
+};
 
 const Moderates = ({ moderates }: { moderates?: CommunityModeratorView[] }) =>
   getCommunitiesListing("moderates", moderates);

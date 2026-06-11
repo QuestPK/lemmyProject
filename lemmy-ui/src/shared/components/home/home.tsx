@@ -491,9 +491,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
                         .createCommunity(form as CreateCommunity)
                         .then(res => {
                           if (res.state === "success") {
-                            this.props.history.push(
-                              `/c/${res.data.community_view.community.name}`,
-                            );
+                            this.props.history.push("/settings");
                           } else if (res.state === "failed") {
                             this.setState({ createCommunityLoading: false });
                             const errMsg = res.err?.message ?? "";
@@ -670,14 +668,16 @@ export class Home extends Component<HomeRouteProps, HomeState> {
           >
             <div className="card-body">
               <ul className="list-inline mb-0">
-                {UserService.Instance.myUserInfo?.follows.map(cfv => (
+                {UserService.Instance.myUserInfo?.follows
+                  .filter(cfv => !cfv.community.hidden)
+                  .map(cfv => (
                   <li
                     key={cfv.community.id}
                     className="list-inline-item d-inline-block"
                   >
                     <CommunityLink community={cfv.community} />
                   </li>
-                ))}
+                  ))}
               </ul>
             </div>
           </div>

@@ -96,6 +96,7 @@ pub async fn create_community(
     .description(description)
     .icon(icon)
     .banner(banner)
+    .hidden(Some(true))
     .nsfw(data.nsfw)
     .actor_id(Some(community_actor_id.clone()))
     .private_key(Some(keypair.private_key))

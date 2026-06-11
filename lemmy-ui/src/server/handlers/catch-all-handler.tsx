@@ -118,20 +118,33 @@ export default async (req: Request, res: Response) => {
       errorPageData = getErrorPageData(new Error(try_site.err.name), site);
     }
 
-    const error = Object.values(routeData).find(
-      res => res.state === "failed" && res.err.name !== "couldnt_find_object", // TODO: find a better way of handling errors
-    ) as FailedRequestState | undefined;
+    const isNotFoundRouteError = (error: Error) => {
+      const message = error.message.toLowerCase();
+      return (
+        error.name === "couldnt_find_object" ||
+        error.name === "couldnt_find_community" ||
+        (error.name === "unknown" && message === "record not found")
+      );
+    };
 
-    // Redirect to the 404 if there's an API error
-    if (error) {
-      console.error(error.err);
+    const routeErrors = Object.values(routeData).filter(
+      (routeRes): routeRes is FailedRequestState => routeRes.state === "failed",
+    );
+    const blockingError = routeErrors.find(
+      routeError => !isNotFoundRouteError(routeError.err),
+    );
 
-      if (error.err.name === "instance_is_private") {
+    if (blockingError) {
+      console.error(blockingError.err);
+
+      if (blockingError.err.name === "instance_is_private") {
         return res.redirect(`/signup`);
       } else {
         res.status(500);
-        errorPageData = getErrorPageData(new Error(error.err.name), site);
+        errorPageData = getErrorPageData(new Error(blockingError.err.name), site);
       }
+    } else if (routeErrors.some(routeError => isNotFoundRouteError(routeError.err))) {
+      res.status(404);
     }
 
     const isoData: IsoDataOptionalSite = {

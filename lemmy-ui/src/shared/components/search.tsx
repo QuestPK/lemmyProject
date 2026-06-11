@@ -181,6 +181,8 @@ const Filter = ({
 };
 
 const communityListing = (communities: CommunityView[]) => {
+  communities = communities.filter(c => !c.community.hidden);
+
   return (
     communities.length > 0 && (
       <>

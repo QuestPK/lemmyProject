@@ -59,6 +59,15 @@ pub async fn get_community(
   .await?
   .ok_or(LemmyErrorType::CouldntFindCommunity)?;
 
+  let is_admin = local_user_view
+    .as_ref()
+    .map(|l| l.local_user.admin)
+    .unwrap_or_default();
+
+  if community_view.community.hidden && !is_admin {
+    Err(LemmyErrorType::CouldntFindCommunity)?;
+  }
+
   let moderators = CommunityModeratorView::for_community(&mut context.pool(), community_id)
     .await
     .with_lemmy_type(LemmyErrorType::CouldntFindCommunity)?;

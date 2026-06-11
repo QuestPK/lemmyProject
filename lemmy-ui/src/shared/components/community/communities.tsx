@@ -147,7 +147,9 @@ export class Communities extends Component<
           </h5>
         );
       case "success": {
-        const communities = this.state.listCommunitiesResponse.data.communities;
+        const communities = this.state.listCommunitiesResponse.data.communities.filter(
+          cv => !cv.community.hidden,
+        );
         if (communities.length === 0) {
           return (
             <div className="text-muted text-center py-4">
