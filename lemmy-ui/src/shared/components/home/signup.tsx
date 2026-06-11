@@ -263,7 +263,6 @@ export class Signup extends Component<
                   className="form-control"
                   value={this.state.form.registration_id}
                   onInput={linkEvent(this, this.handleRegistrationIdChange)}
-                  required
                   placeholder={I18NextService.i18n.t("asiasta_registration_id_placeholder")}
                 />
               </div>
@@ -283,7 +282,6 @@ export class Signup extends Component<
                   className="form-control"
                   accept="image/*,application/pdf"
                   onChange={linkEvent(this, this.handleRegistrationProofChange)}
-                  required
                 />
                 {this.state.proofUploading && (
                   <div className="mt-1 text-muted small poppins-extralight">
